@@ -25,22 +25,22 @@ tidy:
 # Build for current platform (macOS)
 [group('macos')]
 macos-build:
-    go build -ldflags "{{ldflags}}" -o dist/static-oss-deploy main.go
+    go build -ldflags "{{ldflags}}" -o dist/sod main.go
 
 # Link the macOS binary into /usr/local/bin
 [group('macos')]
 macos-link:
-    ln -sf "{{justfile_directory()}}/dist/static-oss-deploy" /usr/local/bin/static-oss-deploy
+    ln -sf "{{justfile_directory()}}/dist/sod" /usr/local/bin/sod
 
 # Remove the linked binary from /usr/local/bin
 [group('macos')]
 macos-unlink:
-    rm -f /usr/local/bin/static-oss-deploy
+    rm -f /usr/local/bin/sod
 
 # Upload the macOS binary to Weiyun
 [group('macos')]
 macos-upload-to-weiyun:
-    wy upload dist/static-oss-deploy --dir /100-WeiyunCli/002-bins/000-macos/
+    wy upload dist/sod --dir /100-WeiyunCli/002-bins/000-macos/
 
 # ------- macos end -------
 
@@ -48,17 +48,17 @@ macos-upload-to-weiyun:
 # Build for Linux amd64
 [group('linux')]
 linux-build:
-    GOOS=linux GOARCH=amd64 go build -ldflags "{{ldflags}}" -o dist/static-oss-deploy-linux-amd64 main.go
+    GOOS=linux GOARCH=amd64 go build -ldflags "{{ldflags}}" -o dist/sod-linux-amd64 main.go
 
 # Upload the Linux binary to a server (default: aly1)
 [group('linux')]
 linux-upload-server server='aly1':
-    scp dist/static-oss-deploy-linux-amd64 {{server}}:/usr/local/bin/static-oss-deploy
+    scp dist/sod-linux-amd64 {{server}}:/usr/local/bin/sod
 
 # Upload the Linux binary to Weiyun
 [group('linux')]
 linux-upload-to-weiyun:
-    wy upload dist/static-oss-deploy-linux-amd64 --dir /100-WeiyunCli/002-bins/001-linux/
+    wy upload dist/sod-linux-amd64 --dir /100-WeiyunCli/002-bins/001-linux/
 
 # ------- linux end -------
 
@@ -67,12 +67,12 @@ linux-upload-to-weiyun:
 # Build for Windows amd64
 [group('windows')]
 windows-build:
-    GOOS=windows GOARCH=amd64 go build -ldflags "{{ldflags}}" -o dist/static-oss-deploy-windows-amd64.exe main.go
+    GOOS=windows GOARCH=amd64 go build -ldflags "{{ldflags}}" -o dist/sod-windows-amd64.exe main.go
 
 # Upload the Windows binary to Weiyun
 [group('windows')]
 windows-upload-to-weiyun:
-    wy upload dist/static-oss-deploy-windows-amd64.exe --dir /100-WeiyunCli/002-bins/002-windows/
+    wy upload dist/sod-windows-amd64.exe --dir /100-WeiyunCli/002-bins/002-windows/
 # ------- windows end -------
 
 

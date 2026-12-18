@@ -1,6 +1,6 @@
 package main
 
-import "static-oss-deploy/cmd"
+import "sod/cmd"
 
 func main() {
 	cmd.Execute()

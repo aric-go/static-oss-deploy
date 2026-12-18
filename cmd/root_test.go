@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"static-oss-deploy/internal/config"
+	"sod/internal/config"
 
 	"github.com/spf13/viper"
 )

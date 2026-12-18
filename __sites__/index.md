@@ -13,7 +13,7 @@ description: 'GitHub Pages style static hosting for private docs on Aliyun OSS b
 just macos-build && just macos-link
 # 或只构建当前平台
 just macos-build
-./dist/static-oss-deploy --help
+./dist/sod --help
 ```
 
 ## 命令示例
@@ -21,7 +21,7 @@ just macos-build
 ### 根命令
 
 ```sh
-static-oss-deploy
+sod
 ```
 
 无参数运行时，依次输出 banner、欢迎语，然后打印帮助。
@@ -29,8 +29,8 @@ static-oss-deploy
 ### 帮助
 
 ```sh
-static-oss-deploy --help
-static-oss-deploy -h
+sod --help
+sod -h
 ```
 
 查看可用命令和 flag。新增子命令后会自动出现在这里。
@@ -38,11 +38,11 @@ static-oss-deploy -h
 ### 版本
 
 ```sh
-static-oss-deploy --version
-static-oss-deploy -v
+sod --version
+sod -v
 ```
 
-输出 `static-oss-deploy version <ver>`。版本号由构建时的 `-ldflags "-X cmd.version=<ver>"` 注入，源码里的默认值是 `1.0.0`。
+输出 `sod version <ver>`。版本号由构建时的 `-ldflags "-X cmd.version=<ver>"` 注入，源码里的默认值是 `1.0.0`。
 
 ### 通过 just 运行
 
@@ -56,9 +56,9 @@ just start --version
 ### 构建多平台
 
 ```sh
-just macos-build                 # dist/static-oss-deploy
-just linux-build                 # dist/static-oss-deploy-linux-amd64
-just windows-build               # dist/static-oss-deploy-windows-amd64.exe
+just macos-build                 # dist/sod
+just linux-build                 # dist/sod-linux-amd64
+just windows-build               # dist/sod-windows-amd64.exe
 just build-all                   # 三者一起构建
 just macos-link                  # 软链到 /usr/local/bin（需先 macos-build）
 just macos-unlink                # 移除软链
@@ -103,6 +103,6 @@ pnpm docs:build
 
 | 占位符 | 说明 |
 | --- | --- |
-| `static-oss-deploy` | Go module 路径 |
-| `static-oss-deploy` | CLI 命令名 |
+| `sod` | Go module 路径 |
+| `sod` | CLI 命令名 |
 | `GitHub Pages style static hosting for private docs on Aliyun OSS buckets.` | 项目描述 |

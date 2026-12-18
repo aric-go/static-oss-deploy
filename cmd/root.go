@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"static-oss-deploy/internal/config"
+	"sod/internal/config"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -15,7 +15,7 @@ var version = "1.0.0"
 
 func newRootCmd() *cobra.Command {
 	root := &cobra.Command{
-		Use:     "static-oss-deploy",
+		Use:     "sod",
 		Short:   viper.GetString("app.description"),
 		Version: version,
 		Run: func(cmd *cobra.Command, args []string) {

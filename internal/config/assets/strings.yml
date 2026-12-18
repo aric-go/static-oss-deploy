@@ -10,7 +10,7 @@ app:
     +-+-+-+
     |G|O|C|
     +-+-+-+
-  welcome: "Welcome to Cli App"
+  welcome: "Welcome to sod"
   description: "GitHub Pages style static hosting for private docs on Aliyun OSS buckets."
 version:
   help: "Show the version of the application (from nested yaml)"

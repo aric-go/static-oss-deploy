@@ -1,11 +1,11 @@
-# static-oss-deploy 设计：把构建好的静态文档发到私有 OSS
+# static-oss-deploy（CLI: `sod`）设计：把构建好的静态文档发到私有 OSS
 
 | 项 | 值 |
 |---|---|
 | 日期 | 2026-12-18 |
 | 状态 | 待确认 |
 | 仓库 | `aric-go/static-oss-deploy`（private） |
-| 二进制 | `static-oss-deploy`，子命令 `deploy`（别名 `dp`） |
+| 二进制 | `sod`（static oss deploy），子命令 `sod deploy`（别名 `dp`） |
 | 依赖 | `github.com/aliyun/aliyun-oss-go-sdk/oss`、Cobra、Viper（模板已带） |
 | 参照 | 同机已装的 `ossdep`（`aliyun-oss-deploy` 仓库）与 `elp/company-site/.ossdep.yaml` |
 
@@ -17,7 +17,7 @@
 
 与 `ossdep` 的分工：
 
-| | ossdep | static-oss-deploy |
+| | ossdep | sod |
 |---|---|---|
 | 对象 | 前端应用 `dist` | 文档站构建产物 |
 | 版本 | `versions/<v>/` + `latest/` 副本切换 | 无版本目录，URL 恒定指向同一位置 |
@@ -33,7 +33,7 @@
 
 **目标**
 
-- `static-oss-deploy deploy` 一条命令把 `dist` 发到 `oss://<bucket>/<prefix>/`，文件类型与编码正确（MIME + charset），不会白屏、不会乱码。
+- `sod deploy` 一条命令把 `dist` 发到 `oss://<bucket>/<prefix>/`，文件类型与编码正确（MIME + charset），不会白屏、不会乱码。
 - 二次部署只上传变化的文件，几百页文档站从分钟级降到秒级。
 - `--prune` 能清理远端残留，但**永远不可能删到站点前缀之外**。
 - 凭据只有一条来源：本机 `aliyun` CLI 的 profile，AK/SK 不进配置文件、不进命令行参数。
@@ -64,7 +64,7 @@ oss://mt-elp-beta/apps/gh_pages/my-docs/     ← 站点根，URL 恒定
 
 ## 4. 配置
 
-默认读仓库根的 `.static-oss-deploy.yaml`，`-c/--config` 可指定其他路径。
+默认读仓库根的 `.sod.yaml`，`-c/--config` 可指定其他路径。
 
 ```yaml
 oss: oss://mt-elp-beta/apps/gh_pages/my-docs/   # 必填：bucket + prefix
@@ -192,7 +192,7 @@ OSS 不猜类型：`.js` 落成 `octet-stream` 会被浏览器拒绝执行，`.h
 main.go → cmd.Execute()
 cmd/root.go         根命令（banner / welcome / help，沿用模板）
 cmd/deploy.go       deploy 子命令：flag、调用编排、输出摘要
-internal/config/    .static-oss-deploy.yaml 结构体 + 严格解析 + oss URI 校验
+internal/config/    .sod.yaml 结构体 + 严格解析 + oss URI 校验
 internal/profile/   读 ~/.aliyun/config.json，按名字取 AK/SK/STS/region
 internal/scan/      本地扫描：exclude 匹配、MIME 映射、MD5；base 检查
 internal/publish/   diff 计划、并发上传（并发 8）、HTML 排序、prune 守卫
@@ -239,7 +239,7 @@ internal/publish/   diff 计划、并发上传（并发 8）、HTML 排序、pru
 |---|---|---|---|
 | 版本目录 | `versions/` + `latest/` | 无 | 文档的版本库是 git；`latest/` 每次全站复制 + 全站 set-meta 是纯开销 |
 | 回滚 | `rollback` 服务端 copy | `git checkout` 重跑 | 零实现成本，语义更准（构建产物也能一并回退） |
-| 构建 | `build:` + hooks | 不做 | `pnpm build && static-oss-deploy` 一行 shell 足够，塞进工具会引入"构建失败要不要清 dist"的语义 |
+| 构建 | `build:` + hooks | 不做 | `pnpm build && sod deploy` 一行 shell 足够，塞进工具会引入"构建失败要不要清 dist"的语义 |
 | 缓存 | version/latest 两套 | 全站 `no-cache` | flat 布局只有一个位置；正确性优先，提速留到 v1.1 |
 | 凭证 | aliyun CLI 编排 | SDK + 读 profile | 并发与 ETag 比对需要进程内调用 |
 | 命令面 | 7 个 | 1 个（`deploy`）+ 3 个 flag | 单职责工具，`init`/`verify`/`profiles` 的价值低于维护成本 |

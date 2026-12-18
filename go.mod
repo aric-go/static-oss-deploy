@@ -1,4 +1,4 @@
-module static-oss-deploy
+module sod
 
 go 1.27.0
 

@@ -6,7 +6,7 @@
 
 基于 Cobra + Viper 的 Go CLI 模板仓库（gtpl）。根命令无参数时打印 banner、欢迎语和帮助；版本号在构建时注入，文案通过 `go:embed` 打包，不依赖外部配置文件。
 
-模板占位符为 `static-oss-deploy`（Go module 路径）、`static-oss-deploy`（CLI 命令名）、`GitHub Pages style static hosting for private docs on Aliyun OSS buckets.`（项目描述），由 gtpl 在生成项目时替换。不要覆盖为字面值。
+Go module 路径与 CLI 命令名均为短名 `sod`（static oss deploy）；仓库名保持 `static-oss-deploy`。模板原始占位符为 `static-oss-deploy`（Go module 路径）、`static-oss-deploy`（CLI 命令名）、`GitHub Pages style static hosting for private docs on Aliyun OSS buckets.`（项目描述），由 gtpl 在生成项目时替换。不要覆盖为字面值。
 
 ## 技术栈
 
@@ -23,9 +23,9 @@ just start
 just start --version
 
 # 构建
-just macos-build                 # dist/static-oss-deploy
-just linux-build                 # dist/static-oss-deploy-linux-amd64
-just windows-build               # dist/static-oss-deploy-windows-amd64.exe
+just macos-build                 # dist/sod
+just linux-build                 # dist/sod-linux-amd64
+just windows-build               # dist/sod-windows-amd64.exe
 just build-unix-like             # macOS + Linux（别名 b）
 just build-all                   # 三平台
 
