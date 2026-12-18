@@ -98,7 +98,7 @@ __sites__/index.md               单页文档站（Rspress）
 
 **配置**：`//go:embed assets/strings.yml` 把文案编译进二进制，`InitConfig()` 用 `viper.ReadConfig(f)` 从 embed.FS 读取。当前没有外部配置文件；用户级配置若需要，约定位置为 `~/.config/<cli_name>/config.yml`。
 
-**文档站**：Rspress 全局命令，文档只有 `__sites__/index.md` 一个文件。`--base /static-oss-deploy/` 已写进 package.json 脚本。`.github/workflows/docs.yml` 在 push main 时构建 `doc_build` 并部署到 GitHub Pages（Rspress 版本 `2.1.6`，与本地一致）；仓库设置里 Pages source 需选 GitHub Actions，私有仓库需 GitHub Pro 才能开 Pages。
+**文档站**：Rspress 全局命令，文档只有 `__sites__/index.md` 一个文件。`--base /static-oss-deploy/` 已写进 package.json 脚本。`.github/workflows/docs.yml` 在 push main 时构建 `doc_build` 并部署到 GitHub Pages（Rspress 版本 `2.1.6`，与本地一致）；仓库设置里 Pages source 需选 GitHub Actions；未开启时 `check` job 直接跳过部署，不会红。私有仓库需 GitHub Pro 才能开 Pages。
 
 ## 新增命令
 

@@ -1,7 +1,11 @@
 name: Deploy docs
 
-# Publishes the Rspress site in __sites__ to GitHub Pages on every push to main.
-# Requires: repository Settings → Pages → Source = "GitHub Actions".
+# Builds the Rspress site in __sites__ and publishes it to GitHub Pages.
+#
+# Pages must be enabled once per repository:
+#   Settings → Pages → Source = "GitHub Actions".
+# Until then the `check` job reports "disabled" and the deploy is skipped
+# instead of failing the workflow.
 
 on:
   push:
@@ -18,7 +22,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - id: pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" >/dev/null 2>&1; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages is not enabled (Settings → Pages → Source: GitHub Actions); skipping deploy."
+          fi
+
   build:
+    needs: check
+    if: needs.check.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,9 +53,9 @@ jobs:
         with:
           node-version: 22
 
-      # The repo keeps no local npm dependencies (see CLAUDE.md); docs build
-      # runs the globally installed Rspress. Keep the version pinned to the
-      # one used locally, otherwise output paths may drift.
+      # The repo keeps no local npm dependencies (see CLAUDE.md); the docs
+      # build uses a globally installed Rspress. Keep this version in step
+      # with the one used locally, otherwise output paths can drift.
       - name: Install Rspress
         run: pnpm add -g @rspress/core@2.1.6
 
