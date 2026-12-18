@@ -1,0 +1,26 @@
+{
+  "git": {
+    "changelog": "git log --pretty=format:\"* %s (%h)\" ${from}...${to}",
+    "requireCleanWorkingDir": false,
+    "requireBranch": false,
+    "requireUpstream": true,
+    "requireCommits": false,
+    "tagName": "v${version}",
+    "commitMessage": "chore(release): v${version}",
+    "tagAnnotation": "chore(release): v${version}"
+  },
+  "hooks": {
+    "after:init": ["t2k"],
+    "after:bump": ["vst sync", "just build-unix-like"]
+  },
+  "github": {
+    "release": true,
+    "releaseName": "v${version}",
+    "skipChecks": true,
+    "releaseNotes": "git log --no-merges --pretty=format:\"* %s %h\" ${latestTag ? latestTag + '...main' : 'HEAD'}"
+  },
+  "npm": {
+    "publish": false,
+    "skipChecks": true
+  }
+}

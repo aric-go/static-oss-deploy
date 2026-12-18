@@ -1,0 +1,5 @@
+source: package.json
+
+targets:
+  - file: cmd/root.go
+    pattern: '(var version = ")[^"]*(")'

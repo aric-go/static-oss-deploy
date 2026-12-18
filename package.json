@@ -1,0 +1,13 @@
+{
+  "name": "static-oss-deploy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitHub Pages style static hosting for private docs on Aliyun OSS buckets.",
+  "license": "MIT",
+  "scripts": {
+    "release": "release-it",
+    "docs": "rspress dev __sites__ --base /static-oss-deploy/",
+    "docs:build": "rspress build __sites__ --base /static-oss-deploy/",
+    "docs:preview": "rspress preview __sites__ --base /static-oss-deploy/"
+  }
+}

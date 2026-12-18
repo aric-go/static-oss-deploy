@@ -1,0 +1,16 @@
+###
+ # @Author: aric 1290657123@qq.com
+ # @Date: 2025-07-15 08:36:17
+ # @LastEditors: aric 1290657123@qq.com
+ # @LastEditTime: 2025-07-15 08:57:37
+###
+
+app:
+  banner: |2
+    +-+-+-+
+    |G|O|C|
+    +-+-+-+
+  welcome: "Welcome to Cli App"
+  description: "GitHub Pages style static hosting for private docs on Aliyun OSS buckets."
+version:
+  help: "Show the version of the application (from nested yaml)"
