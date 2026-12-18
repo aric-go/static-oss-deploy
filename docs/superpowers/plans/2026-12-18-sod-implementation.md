@@ -48,10 +48,10 @@ internal/publish/prune_test.go
 
 ### Task 2: internal/profile — 读 aliyun CLI profile
 
-- [ ] 读 `~/.aliyun/config.json`（`current` + `profiles[]`），`Load(name)`：`name` 为空用 `current`
-- [ ] 返回 AK / SK / STS token / region；`mode=StsToken` 时必须有 token；AK 为空或 profile 不存在 → 错误（只带 profile 名）
-- [ ] `Endpoint()` = `https://oss-<region>.aliyuncs.com`
-- [ ] 测试：临时目录造 JSON，覆盖 current、指定名、缺失、STS
+- [x] 读 `~/.aliyun/config.json`（`current` + `profiles[]`），`Load(name)`：`name` 为空用 `current`
+- [x] 返回 AK / SK / STS token / region；`mode=StsToken` 时必须有 token；AK 为空或 profile 不存在 → 错误（只带 profile 名）
+- [x] `Endpoint()` = `https://oss-<region>.aliyuncs.com`
+- [x] 测试：临时目录造 JSON，覆盖 current、指定名、缺失、STS
 
 ### Task 3: internal/scan — 扫描、MIME、base 检查
 
