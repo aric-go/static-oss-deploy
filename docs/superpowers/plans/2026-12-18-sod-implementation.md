@@ -83,3 +83,11 @@ internal/publish/prune_test.go
 - [x] 用真实 profile（`mt-elp-beta`，只读）对 `oss://mt-elp-beta/apps/gh_pages/sod-smoke/` 跑 `sod deploy --dry-run`，确认认证/列举/计划输出
 - [x] 同步 `README.md`、`CLAUDE.md`、`__sites__/index.md` 的命令与配置说明
 - [x] 确认 `--prune` 候选超过本地数量时拒绝（用一次性测试前缀验证守卫，不实际删除）
+
+### Task 7: init 子命令
+
+- [x] `sod init [oss-uri]`（别名 `i`）：写 `.sod.yaml`，flag `-o/--oss`、`-P/--profile`、`-d/--dist`、`-c/--config`、`-f/--force`
+- [x] 无 `--oss` 且 stdin 是终端时提示输入（最多 3 次），非终端直接报错，不阻塞 CI
+- [x] 已存在则拒绝覆盖，`-f` 才重写；写入前用 `ParseOSS` 校验，校验失败不落盘
+- [x] 模板 `internal/config/assets/site.yaml.tmpl` 用 `go:embed` 打包
+- [x] 测试：写入后可被 `Load` 读回、覆盖守卫、非法 URI 不落盘

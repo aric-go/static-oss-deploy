@@ -28,6 +28,12 @@ pnpm build          # 产出 ./dist
 
 **2. 写配置**，放在项目根 `.sod.yaml`
 
+```sh
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
+```
+
+等价于手写：
+
 ```yaml
 oss: oss://mt-elp-beta/apps/gh_pages/my-docs/
 profile: mt-elp-beta
@@ -68,6 +74,8 @@ sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
 ## 命令
 
 ```sh
+sod init                # 生成 .sod.yaml（别名 i）
+sod init <oss-uri> -P <profile> -d ./dist
 sod deploy              # 发布（别名 dp）
 sod deploy -n           # dry-run，打印计划与将删除的对象
 sod deploy -p           # 顺带删除远端残留
@@ -83,6 +91,8 @@ sod deploy -P env-luca  # 覆盖配置里的 profile
 | `-f, --force` | 只跳过 prune 的数量守卫，其他校验照样生效 |
 | `-c, --config` | 配置文件路径，默认 `.sod.yaml` |
 | `-P, --profile` | 覆盖配置里的 profile |
+
+`init` 的 flag：`-o/--oss`、`-P/--profile`、`-d/--dist`、`-c/--config`、`-f/--force`。不带 `--oss` 且终端可交互时会提示输入；管道/CI 下直接报错，不会卡住等输入。
 
 ## 发布时发生了什么
 

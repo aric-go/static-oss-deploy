@@ -29,7 +29,7 @@ func newRootCmd() *cobra.Command {
 		},
 	}
 	root.SetVersionTemplate("{{with .Name}}{{printf \"%s \" .}}{{end}}{{printf \"version %s\" .Version}}\n")
-	root.AddCommand(newDeployCmd())
+	root.AddCommand(newDeployCmd(), newInitCmd())
 	return root
 }
 

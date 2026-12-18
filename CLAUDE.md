@@ -17,6 +17,7 @@ Go module 路径与 CLI 命令名均为短名 `sod`（static oss deploy）；仓
 #   dist: ./dist
 #   exclude: ["**/*.map"]         # 可省，有默认值
 
+sod init                  # 生成 .sod.yaml（交互输入 oss uri）
 sod deploy                # 上传
 sod deploy -n             # dry-run，只打印计划
 sod deploy -p             # 顺带删除远端残留
@@ -77,8 +78,10 @@ pnpm docs:preview
 main.go                         入口，调用 cmd.Execute()
 cmd/root.go                     根命令、Execute()、退出码映射
 cmd/deploy.go                   deploy 子命令：flag、编排、摘要
+cmd/init.go                     init 子命令：生成配置（交互或参数）
 internal/config/config.go       InitConfig()，用 go:embed 读取 strings.yml
 internal/config/site.go         .sod.yaml 严格解析 + OSS URI 校验
+internal/config/template.go     init 的配置模板（go:embed）
 internal/profile/profile.go     读 ~/.aliyun/config.json（profile → AK/SK/region）
 internal/scan/scan.go           dist 扫描：exclude glob、MIME 映射、MD5
 internal/scan/base.go           根 index.html 的根绝对引用检查

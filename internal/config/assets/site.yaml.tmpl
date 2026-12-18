@@ -1,0 +1,11 @@
+# sod site config
+#
+# oss     bucket + prefix in one uri; the prefix needs at least 3 segments
+# profile aliyun CLI profile from ~/.aliyun/config.json; empty means current
+# dist    build output directory, relative to this file
+oss: {{OSS}}
+profile: {{PROFILE}}
+dist: {{DIST}}
+
+# exclude (optional): defaults to ["**/*.map", "**/.DS_Store"], [] disables
+# exclude: []

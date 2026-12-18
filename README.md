@@ -12,6 +12,15 @@ CLI 短名 **`sod`**（static oss deploy）：二进制、命令名、Go module 
 just macos-build && just macos-link   # 软链到 /usr/local/bin/sod
 ```
 
+## 初始化
+
+```sh
+sod init                                    # 交互输入 oss uri
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
+```
+
+生成带注释的 `.sod.yaml`；已存在时拒绝覆盖，`-f` 才重写。
+
 ## 配置 `.sod.yaml`（放在项目根）
 
 ```yaml

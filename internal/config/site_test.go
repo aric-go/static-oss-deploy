@@ -109,3 +109,26 @@ func TestLoad(t *testing.T) {
 		}
 	})
 }
+
+func TestWriteSite(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, DefaultConfigName)
+	values := TemplateValues{OSS: "oss://mt-elp-beta/apps/gh_pages/x/", Profile: "mt-elp-beta", Dist: "./dist"}
+
+	if err := WriteSite(path, values, false); err != nil {
+		t.Fatalf("WriteSite: %v", err)
+	}
+	site, err := Load(path)
+	if err != nil {
+		t.Fatalf("Load written config: %v", err)
+	}
+	if site.Loc.Prefix != "apps/gh_pages/x/" || site.Profile != "mt-elp-beta" {
+		t.Errorf("unexpected site: %+v", site)
+	}
+	if err := WriteSite(path, values, false); err == nil {
+		t.Error("WriteSite overwrote an existing file")
+	}
+	if err := WriteSite(path, values, true); err != nil {
+		t.Errorf("WriteSite --force: %v", err)
+	}
+}

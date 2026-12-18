@@ -46,7 +46,7 @@
 - 不做 preview 环境、TTL 清理。
 - 不做 CDN 刷新、不做鉴权（Basic Auth / 签名 URL / 边缘函数）。
 - 不配置 OSS 静态网站托管（index/error 文档），那是首次上线时在控制台做一次的事，见 §12。
-- 不提供 `init`、`verify`、`profiles` 独立命令。
+- 不提供 `verify`、`releases`、`profiles` 独立命令；`init` 只负责生成配置模板，不做任何远端操作。
 
 ## 3. 线上布局（flat）
 
@@ -191,8 +191,9 @@ OSS 不猜类型：`.js` 落成 `octet-stream` 会被浏览器拒绝执行，`.h
 ```
 main.go → cmd.Execute()
 cmd/root.go         根命令（banner / welcome / help，沿用模板）
+cmd/init.go         init 子命令：写 .sod.yaml（交互或参数）
 cmd/deploy.go       deploy 子命令：flag、调用编排、输出摘要
-internal/config/    .sod.yaml 结构体 + 严格解析 + oss URI 校验
+internal/config/    .sod.yaml 结构体 + 严格解析 + oss URI 校验 + init 模板
 internal/profile/   读 ~/.aliyun/config.json，按名字取 AK/SK/STS/region
 internal/scan/      本地扫描：exclude 匹配、MIME 映射、MD5；base 检查
 internal/publish/   diff 计划、并发上传（并发 8）、HTML 排序、prune 守卫
@@ -242,4 +243,4 @@ internal/publish/   diff 计划、并发上传（并发 8）、HTML 排序、pru
 | 构建 | `build:` + hooks | 不做 | `pnpm build && sod deploy` 一行 shell 足够，塞进工具会引入"构建失败要不要清 dist"的语义 |
 | 缓存 | version/latest 两套 | 全站 `no-cache` | flat 布局只有一个位置；正确性优先，提速留到 v1.1 |
 | 凭证 | aliyun CLI 编排 | SDK + 读 profile | 并发与 ETag 比对需要进程内调用 |
-| 命令面 | 7 个 | 1 个（`deploy`）+ 3 个 flag | 单职责工具，`init`/`verify`/`profiles` 的价值低于维护成本 |
+| 命令面 | 7 个 | 2 个（`init`、`deploy`）+ flag | `verify`/`releases`/`profiles` 的价值低于维护成本；`init` 只写模板，降低首次配置成本 |
