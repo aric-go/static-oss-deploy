@@ -70,6 +70,7 @@ oss://mt-elp-beta/apps/gh_pages/my-docs/     ← 站点根，URL 恒定
 oss: oss://mt-elp-beta/apps/gh_pages/my-docs/   # 必填：bucket + prefix
 profile: mt-elp-beta                            # 可选：aliyun CLI profile，空 = current
 dist: ./dist                                    # 可选：默认 ./dist
+build: ""                                       # 可选：发布前执行的 shell 命令，空 = 不构建
 exclude:                                        # 可选：默认值如下，写了就整表覆盖
   - "**/*.map"
   - "**/.DS_Store"
@@ -81,6 +82,7 @@ exclude:                                        # 可选：默认值如下，写
 - `oss` 必须是 `oss://`；bucket 段 3–63 位小写字母/数字/短横线；prefix 末尾自动补 `/`。
 - **prefix 路径段数 ≥ 3**（如 `apps/gh_pages/my-docs`），否则拒绝启动。这条规则同时是 `--prune` 的安全边界：允许的最浅位置是 `a/b/c`，不可能配成 `apps/` 把整个共享桶当成一个站点。
 - `dist` 相对路径按配置文件所在目录解析；目录不存在或扫描结果为空 → 退出码 2。
+- `build` 非空时在 deploy 开始、扫描之前用 `sh -c` 执行，工作目录 = 配置文件所在目录，stdout/stderr 直接透传；非 0 退出即中止，退出码 5。`--no-build` 跳过它，用于"dist 已经是新的"场景。只做单条 build，不提供 `hooks.pre-deploy`/`post-deploy`——需要前后置逻辑时写进 build 命令本身。
 - `exclude` 使用 glob，`**` 跨目录，匹配相对 `dist` 的路径；默认不排除点文件（`.nojekyll` 之类可能需要），只排除列出的模式。
 
 不复用 `.ossdep.yaml` 这个文件名：两个二进制都在 PATH 上，同一个文件被两套语义读，早晚出事。
@@ -128,7 +130,7 @@ flag：
 | `-c, --config` | 配置文件路径 |
 | `-P, --profile` | 覆盖配置里的 profile |
 
-退出码：`0` 成功；`1` OSS 调用失败；`2` 配置/本地校验失败（含 profile 缺失、`NoSuchBucket`）；`3` 认证或权限（`AccessDenied`/`InvalidAccessKeyId`/`SignatureDoesNotMatch`）；`4` 网络/超时。
+退出码：`0` 成功；`1` OSS 调用失败；`2` 配置/本地校验失败（含 profile 缺失、`NoSuchBucket`）；`3` 认证或权限（`AccessDenied`/`InvalidAccessKeyId`/`SignatureDoesNotMatch`）；`4` 网络/超时；`5` `build` 命令失败。
 
 ## 7. MIME 与缓存
 

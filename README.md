@@ -27,6 +27,7 @@ sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
 oss: oss://mt-elp-beta/apps/gh_pages/my-docs/
 profile: mt-elp-beta        # ~/.aliyun/config.json 里的 profile，空 = current
 dist: ./dist                # 默认 ./dist
+build: ""                   # 可选：发布前跑的命令，如 "pnpm build"
 # exclude:                  # 默认 ["**/*.map", "**/.DS_Store"]，写 [] 关闭
 #   - "**/*.map"
 ```
@@ -82,6 +83,7 @@ sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
 | 2 | 配置 / 本地校验失败（含 profile 缺失、NoSuchBucket） |
 | 3 | 认证或权限 |
 | 4 | 网络 / 超时 |
+| 5 | `build` 命令失败 |
 
 ## 文档站
 

@@ -44,6 +44,7 @@ type deployOptions struct {
 	dryRun      bool
 	prune       bool
 	force       bool
+	noBuild     bool
 }
 
 func newDeployCmd() *cobra.Command {
@@ -54,24 +55,32 @@ func newDeployCmd() *cobra.Command {
 		Short:   "Publish the built static site to the OSS prefix in .sod.yaml",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runDeploy(cmd.OutOrStdout(), opt)
+			return runDeploy(cmd.OutOrStdout(), cmd.ErrOrStderr(), opt)
 		},
 	}
 	f := cmd.Flags()
 	f.BoolVarP(&opt.dryRun, "dry-run", "n", false, "print the plan without writing anything")
 	f.BoolVarP(&opt.prune, "prune", "p", false, "delete remote objects that no longer exist locally")
 	f.BoolVarP(&opt.force, "force", "f", false, "skip the prune size guard")
+	f.BoolVar(&opt.noBuild, "no-build", false, "skip the build command from the config")
 	f.StringVarP(&opt.configPath, "config", "c", "", "config file (default .sod.yaml)")
 	f.StringVarP(&opt.profileName, "profile", "P", "", "aliyun CLI profile (default: config value, then current)")
 	return cmd
 }
 
-func runDeploy(out io.Writer, opt deployOptions) error {
+func runDeploy(out, errOut io.Writer, opt deployOptions) error {
 	start := time.Now()
 
 	site, err := config.Load(opt.configPath)
 	if err != nil {
 		return fail(2, "%v", err)
+	}
+	fmt.Fprintf(out, "sod deploy → %s\n", site.Loc)
+	if site.Build != "" && !opt.noBuild {
+		fmt.Fprintf(out, "  build: %s\n", site.Build)
+		if err := runBuild(out, errOut, site); err != nil {
+			return fail(5, "%v", err)
+		}
 	}
 	matcher, err := scan.NewMatcher(site.Exclude)
 	if err != nil {
@@ -98,7 +107,6 @@ func runDeploy(out io.Writer, opt deployOptions) error {
 		return fail(2, "%v", err)
 	}
 
-	fmt.Fprintf(out, "sod deploy → %s\n", site.Loc)
 	fmt.Fprintf(out, "  profile %s · %d files · %s local\n", prof.Name, len(local.Files), humanBytes(totalSize(local.Files)))
 	if len(local.Symlinks) > 0 {
 		fmt.Fprintf(out, "  warning: %d symlinks skipped (not followed): %v\n", len(local.Symlinks), preview(local.Symlinks, 3))

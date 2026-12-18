@@ -91,3 +91,11 @@ internal/publish/prune_test.go
 - [x] 已存在则拒绝覆盖，`-f` 才重写；写入前用 `ParseOSS` 校验，校验失败不落盘
 - [x] 骨架 `internal/config/assets/site.yaml` 用 `go:embed` 打包，整份逐字输出（`oss` 行默认注释）
 - [x] 测试：写入后可被 `Load` 读回、覆盖守卫、非法 URI 不落盘
+
+### Task 8: build 前置命令
+
+- [x] `.sod.yaml` 新增 `build`（可选，空 = 不构建）
+- [x] deploy 在扫描前用 `sh -c` 执行，cwd = 配置文件目录，输出透传，非 0 → 退出码 5
+- [x] `sod deploy --no-build` 跳过
+- [x] 测试：build 成功落地文件、失败透传 stderr、deploy 在 build 失败时提前中止（不触网）
+- [x] 骨架 `assets/site.yaml` 增加 `build: ""` 及注释；README / `__sites__` / spec / 退出码表同步

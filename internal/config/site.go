@@ -41,6 +41,7 @@ type Site struct {
 	OSS     string   `yaml:"oss"`
 	Profile string   `yaml:"profile"`
 	Dist    string   `yaml:"dist"`
+	Build   string   `yaml:"build"`
 	Exclude []string `yaml:"exclude"`
 
 	Path string   `yaml:"-"`

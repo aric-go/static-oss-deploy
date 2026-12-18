@@ -62,6 +62,7 @@ sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
 | `oss` | 是 | — | `oss://<bucket>/<prefix>/`，bucket 与 prefix 写在一起 |
 | `profile` | 否 | `current` | `~/.aliyun/config.json` 里的 profile 名 |
 | `dist` | 否 | `./dist` | 构建产物目录，相对配置文件所在目录 |
+| `build` | 否 | 空 | 发布前要跑的 shell 命令，如 `pnpm build`；在配置文件所在目录执行，非 0 退出则中止发布 |
 | `exclude` | 否 | `["**/*.map", "**/.DS_Store"]` | glob，`**` 跨目录；写 `[]` 表示不排除 |
 
 两条硬校验：
@@ -91,19 +92,21 @@ sod deploy -P env-luca  # 覆盖配置里的 profile
 | `-f, --force` | 只跳过 prune 的数量守卫，其他校验照样生效 |
 | `-c, --config` | 配置文件路径，默认 `.sod.yaml` |
 | `-P, --profile` | 覆盖配置里的 profile |
+| `--no-build` | 跳过配置里的 `build`（用现成的 `dist`） |
 
 `init` 的 flag：`-o/--oss`、`-P/--profile`、`-d/--dist`、`-c/--config`、`-f/--force`。不带任何参数时**不交互提问**，直接写出一份 `oss` 被注释掉的骨架文件，改完再 `sod deploy`；带 `oss`（位置参数或 `-o`）时先校验再落盘，`-P`/`-d` 一并写进去。
 
 ## 发布时发生了什么
 
 1. 解析 `.sod.yaml`，校验 OSS URI 与 profile
-2. 扫描 `dist`：跳过符号链接、按 `exclude` 过滤、算 MD5、定 Content-Type
-3. 列举远端 prefix（分页 1000）
-4. 生成计划：`added` / `changed` / `unchanged` / `remote-only`
-5. 检查根 `index.html` 有没有根绝对引用（见"base 路径"一节）
-6. 上传（8 路并发）：先非 HTML，再 HTML，根 `index.html` 最后
-7. `--prune`：删掉"远端有、本地没有"的对象
-8. 打印摘要
+2. 有 `build` 就先执行（`sh -c`，工作目录 = 配置文件所在目录），失败即退出码 5
+3. 扫描 `dist`：跳过符号链接、按 `exclude` 过滤、算 MD5、定 Content-Type
+4. 列举远端 prefix（分页 1000）
+5. 生成计划：`added` / `changed` / `unchanged` / `remote-only`
+6. 检查根 `index.html` 有没有根绝对引用（见"base 路径"一节）
+7. 上传（8 路并发）：先非 HTML，再 HTML，根 `index.html` 最后
+8. `--prune`：删掉"远端有、本地没有"的对象
+9. 打印摘要
 
 ## 为什么是这三件事
 
@@ -174,6 +177,7 @@ warning: dist/index.html has 1 root-absolute reference(s);
 | 2 | 配置 / 本地校验失败 | 配置写错、prefix 段数不足、profile 不存在、`NoSuchBucket`、`dist` 为空 |
 | 3 | 认证或权限 | `AccessDenied`、`InvalidAccessKeyId`、`SignatureDoesNotMatch` |
 | 4 | 网络 / 超时 | 断网、DNS、超时 |
+| 5 | `build` 命令失败 | `pnpm build` 报错、依赖没装 |
 
 错误信息里不会出现任何密钥。
 

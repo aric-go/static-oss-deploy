@@ -8,5 +8,9 @@
 profile: ""
 dist: ./dist
 
+# build  (optional) shell command run before deploy, in this file's directory
+#         e.g. "pnpm build" — a non-zero exit aborts the deploy
+build: ""
+
 # exclude (optional): defaults to ["**/*.map", "**/.DS_Store"], [] disables
 # exclude: []

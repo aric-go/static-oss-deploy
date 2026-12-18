@@ -110,6 +110,27 @@ func TestLoad(t *testing.T) {
 	})
 }
 
+func TestLoadBuildCommand(t *testing.T) {
+	dir := t.TempDir()
+	path := writeSite(t, dir, "oss: oss://mt-elp-beta/apps/gh_pages/x/\nbuild: pnpm build\n")
+	site, err := Load(path)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if site.Build != "pnpm build" {
+		t.Errorf("build = %q", site.Build)
+	}
+
+	path = writeSite(t, dir, "oss: oss://mt-elp-beta/apps/gh_pages/y/\n")
+	site, err = Load(path)
+	if err != nil {
+		t.Fatalf("Load without build: %v", err)
+	}
+	if site.Build != "" {
+		t.Errorf("build = %q, want empty", site.Build)
+	}
+}
+
 func TestWriteSite(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, DefaultConfigName)
