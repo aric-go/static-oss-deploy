@@ -23,7 +23,7 @@ func newInitCmd() *cobra.Command {
 	opt := initOptions{}
 	cmd := &cobra.Command{
 		Use:     "init [oss-uri]",
-		Aliases: []string{"i"},
+		Aliases: []string{"i", "in"},
 		Short:   "Write a .sod.yaml config file",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {

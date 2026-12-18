@@ -15,7 +15,7 @@ just macos-build && just macos-link   # 软链到 /usr/local/bin/sod
 ## 初始化
 
 ```sh
-sod init                                    # 写一份待填的 .sod.yaml 骨架
+sod init                                    # 写一份待填的 .sod.yaml 骨架（别名 i / in）
 sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
 ```
 
@@ -39,8 +39,8 @@ build: ""                   # 可选：发布前跑的命令，如 "pnpm build"
 ## 发布
 
 ```sh
-sod deploy              # 上传
-sod deploy -n           # dry-run：只打印计划与将删除的对象
+sod deploy              # 上传（别名 d / dp）
+sod d -n                # dry-run：只打印计划与将删除的对象
 sod deploy -p           # 顺带删除远端残留（默认不删）
 sod deploy -f -p        # 跳过 prune 的数量守卫
 sod deploy -P env-luca  # 覆盖配置里的 profile

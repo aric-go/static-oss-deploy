@@ -42,3 +42,16 @@ func TestRootWelcomeOutput(t *testing.T) {
 		t.Errorf("root output should contain welcome %q, got: %q", welcome, buf.String())
 	}
 }
+
+func TestAliasesResolve(t *testing.T) {
+	for _, pair := range [][2]string{{"d", "deploy"}, {"dp", "deploy"}, {"i", "init"}, {"in", "init"}} {
+		root := newRootCmd()
+		found, _, err := root.Find([]string{pair[0]})
+		if err != nil {
+			t.Fatalf("find %q: %v", pair[0], err)
+		}
+		if found.Name() != pair[1] {
+			t.Errorf("%q resolved to %q, want %q", pair[0], found.Name(), pair[1])
+		}
+	}
+}

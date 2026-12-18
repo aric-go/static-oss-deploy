@@ -77,8 +77,8 @@ pnpm docs:preview
 ```
 main.go                         入口，调用 cmd.Execute()
 cmd/root.go                     根命令、Execute()、退出码映射
-cmd/deploy.go                   deploy 子命令：flag、编排、摘要
-cmd/init.go                     init 子命令：生成配置（无参写骨架，有参直接填好）
+cmd/deploy.go                   deploy 子命令（别名 d / dp）：flag、编排、摘要
+cmd/init.go                     init 子命令（别名 i / in）：生成配置（无参写骨架，有参直接填好）
 cmd/build.go                    deploy 前置 build：sh -c 在配置目录执行，失败退出 5
 internal/config/config.go       InitConfig()，用 go:embed 读取 strings.yml
 internal/config/site.go         .sod.yaml 严格解析 + OSS URI 校验

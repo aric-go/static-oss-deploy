@@ -51,7 +51,7 @@ func newDeployCmd() *cobra.Command {
 	opt := deployOptions{}
 	cmd := &cobra.Command{
 		Use:     "deploy",
-		Aliases: []string{"dp"},
+		Aliases: []string{"d", "dp"},
 		Short:   "Publish the built static site to the OSS prefix in .sod.yaml",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {

@@ -75,9 +75,9 @@ sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
 ## 命令
 
 ```sh
-sod init                # 生成 .sod.yaml 骨架，oss 留注释待填（别名 i）
+sod init                # 生成 .sod.yaml 骨架，oss 留注释待填（别名 i / in）
 sod init <oss-uri> -P <profile> -d ./dist
-sod deploy              # 发布（别名 dp）
+sod deploy              # 发布（别名 d / dp）
 sod deploy -n           # dry-run，打印计划与将删除的对象
 sod deploy -p           # 顺带删除远端残留
 sod deploy -f -p        # 跳过 prune 的数量守卫
