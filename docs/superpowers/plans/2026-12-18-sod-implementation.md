@@ -72,11 +72,11 @@ internal/publish/prune_test.go
 
 ### Task 5: cmd/deploy — 编排与摘要
 
-- [ ] `sod deploy`，别名 `dp`；flag：`-n/--dry-run`、`--prune`、`--force`、`-c/--config`、`-P/--profile`
-- [ ] 流程：config → profile → client → scan → list → plan → base 检查 → upload → prune → 摘要
-- [ ] 摘要：added/changed/unchanged/extra/字节/耗时；未知类型文件单独列出；`--dry-run` 只打印
-- [ ] 退出码：0 成功；1 OSS 失败；2 配置/校验；3 认证权限；4 网络（按 SDK error code 归类）
-- [ ] `go build ./... && go test ./...` 通过
+- [x] `sod deploy`，别名 `dp`；flag：`-n/--dry-run`、`--prune`、`--force`、`-c/--config`、`-P/--profile`
+- [x] 流程：config → profile → client → scan → list → plan → base 检查 → upload → prune → 摘要
+- [x] 摘要：added/changed/unchanged/extra/字节/耗时；未知类型文件单独列出；`--dry-run` 只打印
+- [x] 退出码：0 成功；1 OSS 失败；2 配置/校验；3 认证权限；4 网络（按 SDK error code 归类）
+- [x] `go build ./... && go test ./...` 通过
 
 ### Task 6: 端到端验证与文档
 
