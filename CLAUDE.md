@@ -66,9 +66,9 @@ go test ./...
 go test -v ./...
 go test ./internal/config
 
-# 文档站（需要全局 @rspress/core）
+# 文档站（需要全局 @rspress/core@2.1.6；临时验证可用 pnpm dlx）
 pnpm docs
-pnpm docs:build
+pnpm docs:build                  # 产物 doc_build/（含 index.html 与 404.html）
 pnpm docs:preview
 ```
 
@@ -98,7 +98,7 @@ __sites__/index.md               单页文档站（Rspress）
 
 **配置**：`//go:embed assets/strings.yml` 把文案编译进二进制，`InitConfig()` 用 `viper.ReadConfig(f)` 从 embed.FS 读取。当前没有外部配置文件；用户级配置若需要，约定位置为 `~/.config/<cli_name>/config.yml`。
 
-**文档站**：Rspress 全局命令，文档只有 `__sites__/index.md` 一个文件。`--base /static-oss-deploy/` 已写进 package.json 脚本。发布工作流默认放在 `.github/disabled/docs.yml`，需要时自行移到 `.github/workflows/` 并把 Pages source 设为 GitHub Actions。
+**文档站**：Rspress 全局命令，文档只有 `__sites__/index.md` 一个文件。`--base /static-oss-deploy/` 已写进 package.json 脚本。`.github/workflows/docs.yml` 在 push main 时构建 `doc_build` 并部署到 GitHub Pages（Rspress 版本 `2.1.6`，与本地一致）；仓库设置里 Pages source 需选 GitHub Actions，私有仓库需 GitHub Pro 才能开 Pages。
 
 ## 新增命令
 

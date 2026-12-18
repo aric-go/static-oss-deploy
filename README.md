@@ -83,6 +83,15 @@ sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
 | 3 | 认证或权限 |
 | 4 | 网络 / 超时 |
 
+## 文档站
+
+```sh
+pnpm docs          # 本地预览（需要全局 @rspress/core@2.1.6）
+pnpm docs:build    # 产物 doc_build/
+```
+
+push 到 `main` 时 `.github/workflows/docs.yml` 自动构建并发到 GitHub Pages（`https://aric-go.github.io/static-oss-deploy/`）。仓库设置里 Pages source 要选 GitHub Actions；私有仓库需 GitHub Pro。
+
 ## 开发
 
 ```sh

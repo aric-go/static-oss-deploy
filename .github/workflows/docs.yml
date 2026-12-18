@@ -1,8 +1,7 @@
-name: Docs
+name: Deploy docs
 
-# Disabled by default.
-# To enable: move this file to .github/workflows/docs.yml,
-# then set Pages source to "GitHub Actions" in repository settings.
+# Publishes the Rspress site in __sites__ to GitHub Pages on every push to main.
+# Requires: repository Settings → Pages → Source = "GitHub Actions".
 
 on:
   push:
@@ -16,7 +15,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -32,7 +31,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install Rspress globally
+      # The repo keeps no local npm dependencies (see CLAUDE.md); docs build
+      # runs the globally installed Rspress. Keep the version pinned to the
+      # one used locally, otherwise output paths may drift.
+      - name: Install Rspress
         run: pnpm add -g @rspress/core@2.1.6
 
       - name: Build docs
@@ -49,5 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - id: deployment
+        uses: actions/deploy-pages@v4
