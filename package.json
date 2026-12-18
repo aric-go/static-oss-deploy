@@ -9,5 +9,12 @@
     "docs": "rspress dev __sites__ --base /static-oss-deploy/",
     "docs:build": "rspress build __sites__ --base /static-oss-deploy/",
     "docs:preview": "rspress preview __sites__ --base /static-oss-deploy/"
-  }
+  },
+  "keywords": [
+    "oss",
+    "deploy",
+    "static",
+    "aliyun",
+    "cli"
+  ]
 }
