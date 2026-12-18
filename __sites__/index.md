@@ -3,106 +3,62 @@ title: 'static-oss-deploy'
 description: 'GitHub Pages style static hosting for private docs on Aliyun OSS buckets.'
 ---
 
-# Go CLI 模板
+# sod / static-oss-deploy
 
-基于 Cobra + Viper 的 Go CLI 模板。根命令会打印 banner、欢迎语和帮助；版本号在构建时注入，文案通过 `go:embed` 打包，不依赖外部配置文件。
-
-## 安装
+把已经构建好的静态目录发布到阿里云 OSS 的固定前缀，做出 GitHub Pages 风格的私有文档站。
 
 ```sh
 just macos-build && just macos-link
-# 或只构建当前平台
-just macos-build
-./dist/sod --help
-```
-
-## 命令示例
-
-### 根命令
-
-```sh
-sod
-```
-
-无参数运行时，依次输出 banner、欢迎语，然后打印帮助。
-
-### 帮助
-
-```sh
-sod --help
-sod -h
-```
-
-查看可用命令和 flag。新增子命令后会自动出现在这里。
-
-### 版本
-
-```sh
-sod --version
-sod -v
-```
-
-输出 `sod version <ver>`。版本号由构建时的 `-ldflags "-X cmd.version=<ver>"` 注入，源码里的默认值是 `1.0.0`。
-
-### 通过 just 运行
-
-```sh
-just start
-just start --version
-```
-
-`just start` 等价于 `go run main.go ...`，改代码后无需先构建。
-
-### 构建多平台
-
-```sh
-just macos-build                 # dist/sod
-just linux-build                 # dist/sod-linux-amd64
-just windows-build               # dist/sod-windows-amd64.exe
-just build-all                   # 三者一起构建
-just macos-link                  # 软链到 /usr/local/bin（需先 macos-build）
-just macos-unlink                # 移除软链
+sod deploy
 ```
 
 ## 配置
 
-文案放在 `internal/config/assets/strings.yml`，通过 `go:embed` 编译进二进制：
+项目根的 `.sod.yaml`：
 
 ```yaml
-app:
-  banner: |
-    +-+-+-+
-    |G|O|C|
-    +-+-+-+
-  welcome: "Welcome to Cli App"
-  description: "GitHub Pages style static hosting for private docs on Aliyun OSS buckets."
+oss: oss://mt-elp-beta/apps/gh_pages/my-docs/
+profile: mt-elp-beta
+dist: ./dist
 ```
 
-修改后重新构建即可生效。新增命令时，帮助文本统一放在这里，由 Viper 读取。
+- `oss`：bucket + prefix 一体，prefix 至少 3 段
+- `profile`：`~/.aliyun/config.json` 里的 profile，空则用 `current`
+- `dist`：构建产物目录，默认 `./dist`
+- `exclude`：默认 `["**/*.map", "**/.DS_Store"]`，写 `[]` 关闭
 
-## 约定
+未知字段会直接报错。
 
-- 根命令无参数时打印欢迎信息和帮助
-- 所有 flag 使用 `StringP` / `BoolP` / `IntP` 等带短名的 `P` 系列方法
-- 每个命令都要有别名（`Aliases`）
-- 文案集中在 `strings.yml`，不硬编码在命令里
-- 版本号通过 ldflags 注入，不写死在运行时逻辑里
-
-## 开发
+## 命令
 
 ```sh
-go test ./...
-just tidy
-pnpm docs          # 需要全局 @rspress/core
-pnpm docs:build
+sod deploy              # 发布
+sod deploy -n           # dry-run
+sod deploy -p           # 删除远端残留
+sod deploy -f -p        # 跳过 prune 数量守卫
+sod deploy -P env-luca  # 覆盖 profile
 ```
 
-发布 Pages：把 `.github/disabled/docs.yml` 移到 `.github/workflows/`，并在仓库设置中将 Pages source 设为 GitHub Actions。
+## 行为
 
-## 模板变量
+- Content-Type 按扩展名映射，文本类带 `charset=utf-8`
+- Cache-Control 全站 `public, no-cache`
+- 未变文件按 ETag/MD5 跳过
+- 非 HTML 先传，根 `index.html` 最后
+- `--prune` 只删"远端有、本地没有"的对象
 
-| 占位符 | 说明 |
-| --- | --- |
-| `sod` | Go module 路径 |
-| `sod` | CLI 命令名 |
-| `GitHub Pages style static hosting for private docs on Aliyun OSS buckets.` | 项目描述 |
+## 首次上线
+
+1. 打开 bucket 的静态网站托管（`index.html` / `404.html`）
+2. 站点构建 `base` 等于前缀，如 `/apps/gh_pages/my-docs/`
+3. 公共读 bucket 下，"私有"只等于"URL 猜不到"
+
+## 退出码
+
+| 码 | 含义 |
+|---|---|
+| 0 | 成功 |
+| 1 | OSS 调用失败 |
+| 2 | 配置 / 本地校验失败 |
+| 3 | 认证或权限 |
+| 4 | 网络 / 超时 |

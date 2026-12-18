@@ -4,9 +4,26 @@
 
 ## 项目概述
 
-基于 Cobra + Viper 的 Go CLI 模板仓库（gtpl）。根命令无参数时打印 banner、欢迎语和帮助；版本号在构建时注入，文案通过 `go:embed` 打包，不依赖外部配置文件。
+把**已经构建好的静态目录**发布到阿里云 OSS 的一个固定前缀，做出"GitHub Pages 风格"的私有文档站。它只做发布：不构建、不做版本目录、不做 CDN/鉴权。设计见 `docs/superpowers/specs/2026-12-18-static-oss-deploy-design.md`。
 
-Go module 路径与 CLI 命令名均为短名 `sod`（static oss deploy）；仓库名保持 `static-oss-deploy`。模板原始占位符为 `static-oss-deploy`（Go module 路径）、`static-oss-deploy`（CLI 命令名）、`GitHub Pages style static hosting for private docs on Aliyun OSS buckets.`（项目描述），由 gtpl 在生成项目时替换。不要覆盖为字面值。
+Go module 路径与 CLI 命令名均为短名 `sod`（static oss deploy）；仓库名保持 `static-oss-deploy`。脚手架来自 gtpl 模板（Cobra + Viper，根命令打印 banner/欢迎语/帮助，版本构建时注入，文案 `go:embed`）。
+
+## 发布（sod deploy）
+
+```shell
+# 仓库根的 .sod.yaml
+#   oss: oss://mt-elp-beta/apps/gh_pages/my-docs/
+#   profile: mt-elp-beta          # ~/.aliyun/config.json 里的 profile
+#   dist: ./dist
+#   exclude: ["**/*.map"]         # 可省，有默认值
+
+sod deploy                # 上传
+sod deploy -n             # dry-run，只打印计划
+sod deploy -p             # 顺带删除远端残留
+sod deploy -P other       # 覆盖 profile
+```
+
+行为约定：Content-Type 按扩展名映射（文本类带 `charset=utf-8`）；全站 `Cache-Control: public, no-cache`；未变文件按 ETag/MD5 跳过；先传非 HTML，根 `index.html` 最后；`--prune` 只删"远端有、本地没有"的对象，且 prefix <3 段、候选数 > 本地文件数时拒绝执行（`--force` 跳过）。退出码 0/1/2/3/4。
 
 ## 技术栈
 
@@ -58,8 +75,17 @@ pnpm docs:preview
 
 ```
 main.go                         入口，调用 cmd.Execute()
-cmd/root.go                     根命令定义与 Execute()
+cmd/root.go                     根命令、Execute()、退出码映射
+cmd/deploy.go                   deploy 子命令：flag、编排、摘要
 internal/config/config.go       InitConfig()，用 go:embed 读取 strings.yml
+internal/config/site.go         .sod.yaml 严格解析 + OSS URI 校验
+internal/profile/profile.go     读 ~/.aliyun/config.json（profile → AK/SK/region）
+internal/scan/scan.go           dist 扫描：exclude glob、MIME 映射、MD5
+internal/scan/base.go           根 index.html 的根绝对引用检查
+internal/publish/plan.go        本地 vs 远端 diff（ETag/MD5 判定）
+internal/publish/upload.go      并发上传（8）与上传顺序
+internal/publish/prune.go       删除候选与安全守卫
+internal/publish/oss.go         OSS SDK 封装（List/Put/Delete）与错误退出码
 internal/config/assets/strings.yml   banner / welcome / description 文案
 justfile                         构建、运行、上传任务
 __sites__/index.md               单页文档站（Rspress）

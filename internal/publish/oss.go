@@ -78,9 +78,12 @@ func (c *OSSClient) List(prefix string) ([]Object, error) {
 	}
 }
 
+// key joins the site prefix with a path relative to it.
+func (c *OSSClient) key(rel string) string { return c.prefix + rel }
+
 // Put uploads one object with its Content-Type and the site Cache-Control.
 func (c *OSSClient) Put(key string, r io.Reader, size int64, contentType string) error {
-	return c.bucket.PutObject(key,
+	return c.bucket.PutObject(c.key(key),
 		r,
 		oss.ContentType(contentType),
 		oss.CacheControl(CacheControl),
@@ -90,7 +93,7 @@ func (c *OSSClient) Put(key string, r io.Reader, size int64, contentType string)
 
 // Delete removes one object.
 func (c *OSSClient) Delete(key string) error {
-	return c.bucket.DeleteObject(key)
+	return c.bucket.DeleteObject(c.key(key))
 }
 
 // ExitCode classifies an error into the CLI exit codes from the spec:

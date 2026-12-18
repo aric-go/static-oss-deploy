@@ -80,6 +80,6 @@ internal/publish/prune_test.go
 
 ### Task 6: 端到端验证与文档
 
-- [ ] 用真实 profile（`mt-elp-beta`，只读）对 `oss://mt-elp-beta/apps/gh_pages/sod-smoke/` 跑 `sod deploy --dry-run`，确认认证/列举/计划输出
-- [ ] 同步 `README.md`、`CLAUDE.md`、`__sites__/index.md` 的命令与配置说明
-- [ ] 确认 `--prune` 候选超过本地数量时拒绝（用一次性测试前缀验证守卫，不实际删除）
+- [x] 用真实 profile（`mt-elp-beta`，只读）对 `oss://mt-elp-beta/apps/gh_pages/sod-smoke/` 跑 `sod deploy --dry-run`，确认认证/列举/计划输出
+- [x] 同步 `README.md`、`CLAUDE.md`、`__sites__/index.md` 的命令与配置说明
+- [x] 确认 `--prune` 候选超过本地数量时拒绝（用一次性测试前缀验证守卫，不实际删除）
