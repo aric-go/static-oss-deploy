@@ -40,11 +40,11 @@ internal/publish/prune_test.go
 
 ### Task 1: internal/config — `.sod.yaml` 解析与 OSS URI 校验
 
-- [ ] `Config{OSS, Profile, Dist, Exclude}`，`Load(path)` 用 `yaml.Decoder.KnownFields(true)` 严格解析
-- [ ] `ParseOSS(uri)` → `Location{Bucket, Prefix}`：只认 `oss://`；bucket 3–63 位 `[a-z0-9-]`；prefix 归一化（去首尾多余 `/`，末尾补 `/`）
-- [ ] prefix 路径段数 < 3 → 报错（这是 `--prune` 的安全底座）
-- [ ] 默认值：`dist=./dist`、`exclude=["**/*.map","**/.DS_Store"]`；`dist` 相对配置文件目录解析
-- [ ] 测试：合法/非法 URI、未知字段、段数校验、默认值
+- [x] `Config{OSS, Profile, Dist, Exclude}`，`Load(path)` 用 `yaml.Decoder.KnownFields(true)` 严格解析
+- [x] `ParseOSS(uri)` → `Location{Bucket, Prefix}`：只认 `oss://`；bucket 3–63 位 `[a-z0-9-]`；prefix 归一化（去首尾多余 `/`，末尾补 `/`）
+- [x] prefix 路径段数 < 3 → 报错（这是 `--prune` 的安全底座）
+- [x] 默认值：`dist=./dist`、`exclude=["**/*.map","**/.DS_Store"]`；`dist` 相对配置文件目录解析
+- [x] 测试：合法/非法 URI、未知字段、段数校验、默认值
 
 ### Task 2: internal/profile — 读 aliyun CLI profile
 
