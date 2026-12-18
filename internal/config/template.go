@@ -7,10 +7,20 @@ import (
 	"strings"
 )
 
-//go:embed assets/site.yaml.tmpl
-var siteTemplate string
+// siteYAML is the config skeleton written by init. It is embedded verbatim:
+// the file on disk is valid YAML with `oss` commented out, so `sod init` with
+// no arguments produces something a human can fill in by hand.
+//
+//go:embed assets/site.yaml
+var siteYAML string
 
-// TemplateValues fills the init template.
+const (
+	ossPlaceholder = "# oss: oss://<bucket>/apps/gh_pages/<site>/"
+	emptyProfile   = `profile: ""`
+	defaultDist    = "dist: ./dist"
+)
+
+// TemplateValues overrides the skeleton lines; an empty field keeps the default.
 type TemplateValues struct {
 	OSS     string
 	Profile string
@@ -19,10 +29,16 @@ type TemplateValues struct {
 
 // RenderTemplate returns the config bytes for the given values.
 func RenderTemplate(v TemplateValues) []byte {
-	out := siteTemplate
-	out = strings.ReplaceAll(out, "{{OSS}}", v.OSS)
-	out = strings.ReplaceAll(out, "{{PROFILE}}", `"`+v.Profile+`"`)
-	out = strings.ReplaceAll(out, "{{DIST}}", v.Dist)
+	out := siteYAML
+	if v.OSS != "" {
+		out = strings.Replace(out, ossPlaceholder, "oss: "+v.OSS, 1)
+	}
+	if v.Profile != "" {
+		out = strings.Replace(out, emptyProfile, `profile: "`+v.Profile+`"`, 1)
+	}
+	if v.Dist != "" && v.Dist != "./dist" {
+		out = strings.Replace(out, defaultDist, "dist: "+v.Dist, 1)
+	}
 	return []byte(out)
 }
 

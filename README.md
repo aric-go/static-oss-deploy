@@ -15,7 +15,7 @@ just macos-build && just macos-link   # 软链到 /usr/local/bin/sod
 ## 初始化
 
 ```sh
-sod init                                    # 交互输入 oss uri
+sod init                                    # 写一份待填的 .sod.yaml 骨架
 sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
 ```
 

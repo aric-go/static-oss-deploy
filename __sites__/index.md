@@ -74,7 +74,7 @@ sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
 ## 命令
 
 ```sh
-sod init                # 生成 .sod.yaml（别名 i）
+sod init                # 生成 .sod.yaml 骨架，oss 留注释待填（别名 i）
 sod init <oss-uri> -P <profile> -d ./dist
 sod deploy              # 发布（别名 dp）
 sod deploy -n           # dry-run，打印计划与将删除的对象
@@ -92,7 +92,7 @@ sod deploy -P env-luca  # 覆盖配置里的 profile
 | `-c, --config` | 配置文件路径，默认 `.sod.yaml` |
 | `-P, --profile` | 覆盖配置里的 profile |
 
-`init` 的 flag：`-o/--oss`、`-P/--profile`、`-d/--dist`、`-c/--config`、`-f/--force`。不带 `--oss` 且终端可交互时会提示输入；管道/CI 下直接报错，不会卡住等输入。
+`init` 的 flag：`-o/--oss`、`-P/--profile`、`-d/--dist`、`-c/--config`、`-f/--force`。不带任何参数时**不交互提问**，直接写出一份 `oss` 被注释掉的骨架文件，改完再 `sod deploy`；带 `oss`（位置参数或 `-o`）时先校验再落盘，`-P`/`-d` 一并写进去。
 
 ## 发布时发生了什么
 

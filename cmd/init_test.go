@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"sod/internal/config"
@@ -71,5 +72,26 @@ func TestInitRejectsBadURI(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, config.DefaultConfigName)); !os.IsNotExist(err) {
 		t.Error("config should not be written for an invalid uri")
+	}
+}
+
+func TestInitWritesSkeletonWithoutArgs(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+
+	out, err := runInitCmd(t)
+	if err != nil {
+		t.Fatalf("init with no args must not fail: %v\n%s", err, out)
+	}
+	path := filepath.Join(dir, config.DefaultConfigName)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read config: %v", err)
+	}
+	if !strings.Contains(string(data), "# oss: oss://<bucket>/apps/gh_pages/<site>/") {
+		t.Errorf("skeleton lost the oss placeholder:\n%s", data)
+	}
+	if _, err := config.Load(path); err == nil {
+		t.Error("skeleton should not load before oss is filled in")
 	}
 }

@@ -1,11 +1,12 @@
 # sod site config
 #
 # oss     bucket + prefix in one uri; the prefix needs at least 3 segments
+#         e.g. oss://mt-elp-beta/apps/gh_pages/my-docs/
 # profile aliyun CLI profile from ~/.aliyun/config.json; empty means current
 # dist    build output directory, relative to this file
-oss: {{OSS}}
-profile: {{PROFILE}}
-dist: {{DIST}}
+# oss: oss://<bucket>/apps/gh_pages/<site>/
+profile: ""
+dist: ./dist
 
 # exclude (optional): defaults to ["**/*.map", "**/.DS_Store"], [] disables
 # exclude: []

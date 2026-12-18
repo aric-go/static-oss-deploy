@@ -1,9 +1,7 @@
 package cmd
 
 import (
-	"bufio"
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -56,18 +54,15 @@ func runInit(cmd *cobra.Command, opt initOptions, args []string) error {
 	if len(args) == 1 {
 		oss = args[0]
 	}
-	if oss == "" {
-		if !isTerminal(os.Stdin) {
-			return fail(2, "oss uri is required: sod init oss://<bucket>/<prefix>/")
-		}
-		oss, err = promptOSS(cmd, os.Stdin)
+	oss = strings.TrimSpace(oss)
+
+	// No target given: write an editable skeleton instead of prompting.
+	var loc config.Location
+	if oss != "" {
+		loc, err = config.ParseOSS(oss)
 		if err != nil {
 			return fail(2, "%v", err)
 		}
-	}
-	loc, err := config.ParseOSS(strings.TrimSpace(oss))
-	if err != nil {
-		return fail(2, "%v", err)
 	}
 
 	if opt.profile != "" {
@@ -77,39 +72,20 @@ func runInit(cmd *cobra.Command, opt initOptions, args []string) error {
 	}
 
 	values := config.TemplateValues{
-		OSS:     loc.String(),
 		Profile: opt.profile,
 		Dist:    opt.dist,
+	}
+	if oss != "" {
+		values.OSS = loc.String()
 	}
 	if err := config.WriteSite(abs, values, opt.force); err != nil {
 		return fail(2, "%v", err)
 	}
 	fmt.Fprintf(out, "created %s\n", abs)
-	fmt.Fprintf(out, "next: sod deploy -n   (dry run)\n")
+	if oss == "" {
+		fmt.Fprintf(out, "next: set oss in %s, then run sod deploy -n\n", filepath.Base(abs))
+	} else {
+		fmt.Fprintf(out, "next: sod deploy -n   (dry run)\n")
+	}
 	return nil
-}
-
-func promptOSS(cmd *cobra.Command, in *os.File) (string, error) {
-	reader := bufio.NewReader(in)
-	for attempt := 0; attempt < 3; attempt++ {
-		fmt.Fprintf(cmd.OutOrStdout(), "oss uri (oss://bucket/apps/gh_pages/<site>/): ")
-		line, err := reader.ReadString('\n')
-		if err != nil && strings.TrimSpace(line) == "" {
-			return "", fmt.Errorf("no oss uri provided")
-		}
-		if _, err := config.ParseOSS(strings.TrimSpace(line)); err == nil {
-			return line, nil
-		} else {
-			fmt.Fprintf(cmd.ErrOrStderr(), "  %v\n", err)
-		}
-	}
-	return "", fmt.Errorf("no valid oss uri after 3 attempts")
-}
-
-func isTerminal(f *os.File) bool {
-	info, err := f.Stat()
-	if err != nil {
-		return false
-	}
-	return info.Mode()&os.ModeCharDevice != 0
 }

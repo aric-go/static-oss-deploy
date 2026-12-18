@@ -191,9 +191,9 @@ OSS 不猜类型：`.js` 落成 `octet-stream` 会被浏览器拒绝执行，`.h
 ```
 main.go → cmd.Execute()
 cmd/root.go         根命令（banner / welcome / help，沿用模板）
-cmd/init.go         init 子命令：写 .sod.yaml（交互或参数）
+cmd/init.go         init 子命令：写 .sod.yaml（无参写骨架，有参直接填好）
 cmd/deploy.go       deploy 子命令：flag、调用编排、输出摘要
-internal/config/    .sod.yaml 结构体 + 严格解析 + oss URI 校验 + init 模板
+internal/config/    .sod.yaml 结构体 + 严格解析 + oss URI 校验 + init 骨架（embed assets/site.yaml）
 internal/profile/   读 ~/.aliyun/config.json，按名字取 AK/SK/STS/region
 internal/scan/      本地扫描：exclude 匹配、MIME 映射、MD5；base 检查
 internal/publish/   diff 计划、并发上传（并发 8）、HTML 排序、prune 守卫

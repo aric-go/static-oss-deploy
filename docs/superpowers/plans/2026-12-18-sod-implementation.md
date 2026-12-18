@@ -89,5 +89,5 @@ internal/publish/prune_test.go
 - [x] `sod init [oss-uri]`（别名 `i`）：写 `.sod.yaml`，flag `-o/--oss`、`-P/--profile`、`-d/--dist`、`-c/--config`、`-f/--force`
 - [x] 无 `--oss` 且 stdin 是终端时提示输入（最多 3 次），非终端直接报错，不阻塞 CI
 - [x] 已存在则拒绝覆盖，`-f` 才重写；写入前用 `ParseOSS` 校验，校验失败不落盘
-- [x] 模板 `internal/config/assets/site.yaml.tmpl` 用 `go:embed` 打包
+- [x] 骨架 `internal/config/assets/site.yaml` 用 `go:embed` 打包，整份逐字输出（`oss` 行默认注释）
 - [x] 测试：写入后可被 `Load` 读回、覆盖守卫、非法 URI 不落盘
