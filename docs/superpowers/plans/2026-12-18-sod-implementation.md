@@ -63,12 +63,12 @@ internal/publish/prune_test.go
 
 ### Task 4: internal/publish — diff 计划、上传、prune
 
-- [ ] `Client` 接口：`List(prefix) []Object`、`Put(key, reader, size, contentType)`、`Delete(key)`；`NewOSSClient(loc, profile)` 用 SDK 实现
-- [ ] `BuildPlan(files, remote)` → Added/Changed/Unchanged/Extra；`SameContent(file, obj)`：ETag 去引号后 32 位 hex 比 MD5，否则比 size
-- [ ] `UploadOrder(files)`：非 HTML 在前，HTML 按路径深度降序（根 `index.html` 最末）
-- [ ] `Upload(client, files, concurrency=8)`：首个错误即取消，其余 goroutine 收尾
-- [ ] `PruneCandidates(plan, localCount, force)`：`Extra` 数 > 本地文件数 且未 `--force` → 拒绝；跳过 `/` 结尾 key
-- [ ] 测试：diff 四类分桶、ETag 四种形态、上传顺序、prune 守卫
+- [x] `Client` 接口：`List(prefix) []Object`、`Put(key, reader, size, contentType)`、`Delete(key)`；`NewOSSClient(loc, profile)` 用 SDK 实现
+- [x] `BuildPlan(files, remote)` → Added/Changed/Unchanged/Extra；`SameContent(file, obj)`：ETag 去引号后 32 位 hex 比 MD5，否则比 size
+- [x] `UploadOrder(files)`：非 HTML 在前，HTML 按路径深度降序（根 `index.html` 最末）
+- [x] `Upload(client, files, concurrency=8)`：首个错误即取消，其余 goroutine 收尾
+- [x] `PruneCandidates(plan, localCount, force)`：`Extra` 数 > 本地文件数 且未 `--force` → 拒绝；跳过 `/` 结尾 key
+- [x] 测试：diff 四类分桶、ETag 四种形态、上传顺序、prune 守卫
 
 ### Task 5: cmd/deploy — 编排与摘要
 
