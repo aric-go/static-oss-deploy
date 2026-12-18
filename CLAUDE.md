@@ -66,7 +66,7 @@ go test ./...
 go test -v ./...
 go test ./internal/config
 
-# 文档站（需要全局 @rspress/core@2.1.6；临时验证可用 pnpm dlx）
+# 文档站（pnpm install 一次，@rspress/core 2.1.6 由 pnpm-lock.yaml 锁定）
 pnpm docs
 pnpm docs:build                  # 产物 doc_build/（含 index.html 与 404.html）
 pnpm docs:preview
@@ -99,7 +99,7 @@ __sites__/index.md               单页文档站（Rspress）
 
 **配置**：`//go:embed assets/strings.yml` 把文案编译进二进制，`InitConfig()` 用 `viper.ReadConfig(f)` 从 embed.FS 读取。当前没有外部配置文件；用户级配置若需要，约定位置为 `~/.config/<cli_name>/config.yml`。
 
-**文档站**：Rspress 全局命令，文档只有 `__sites__/index.md` 一个文件。`--base /static-oss-deploy/` 已写进 package.json 脚本。`.github/workflows/docs.yml` 在 push main 时构建 `doc_build` 并部署到 GitHub Pages（Rspress 版本 `2.1.6`，与本地一致）；仓库设置里 Pages source 需选 GitHub Actions；未开启时 `check` job 直接跳过部署，不会红。私有仓库需 GitHub Pro 才能开 Pages。
+**文档站**：Rspress 由 devDependencies 提供（`@rspress/core` 固定 `2.1.6`，`pnpm-lock.yaml` 锁定整棵依赖树），文档只有 `__sites__/index.md` 一个文件。`--base /static-oss-deploy/` 已写进 package.json 脚本。`.github/workflows/docs.yml` 在 push main 时 `pnpm install --frozen-lockfile` → `pnpm docs:build` → 上传 `doc_build` 并部署到 GitHub Pages（`https://aric-go.github.io/static-oss-deploy/`）。仓库 Pages source 已设为 GitHub Actions，未开启时 deploy job 会直接报错而不是静默跳过。升级 Rspress 时同步改 package.json 版本并提交新的 lockfile。
 
 ## 新增命令
 

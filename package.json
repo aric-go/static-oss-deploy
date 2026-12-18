@@ -16,5 +16,9 @@
     "static",
     "aliyun",
     "cli"
-  ]
+  ],
+  "packageManager": "pnpm@10.22.0",
+  "devDependencies": {
+    "@rspress/core": "2.1.6"
+  }
 }
