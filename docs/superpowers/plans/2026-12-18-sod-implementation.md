@@ -55,11 +55,11 @@ internal/publish/prune_test.go
 
 ### Task 3: internal/scan — 扫描、MIME、base 检查
 
-- [ ] `NewMatcher(patterns)`：`**` → `.*`、`*` → `[^/]*`、`?` → `[^/]`，其余转义；匹配相对路径（`/` 分隔）
-- [ ] `Dir(root, matcher)`：`WalkDir` 跳过 symlink（记录警告）与目录；输出 `File{RelPath, AbsPath, Size, MD5, ContentType, KnownType, IsHTML}`
-- [ ] `ContentType(rel)`：spec §7 的映射表，文本类带 `charset=utf-8`；未知 → `application/octet-stream`
-- [ ] `CheckAbsoluteRefs(root)`：读 `index.html` 前 512KB，正则 `(?:src|href)\s*=\s*["']/(?!/)` 计数
-- [ ] 测试：MIME 表全集、glob（`**/*.map`、深路径、点文件）、base 正命中/负命中
+- [x] `NewMatcher(patterns)`：`**` → `.*`、`*` → `[^/]*`、`?` → `[^/]`，其余转义；匹配相对路径（`/` 分隔）
+- [x] `Dir(root, matcher)`：`WalkDir` 跳过 symlink（记录警告）与目录；输出 `File{RelPath, AbsPath, Size, MD5, ContentType, KnownType, IsHTML}`
+- [x] `ContentType(rel)`：spec §7 的映射表，文本类带 `charset=utf-8`；未知 → `application/octet-stream`
+- [x] `CheckAbsoluteRefs(root)`：读 `index.html` 前 512KB，正则 `(?:src|href)\s*=\s*["']/(?!/)` 计数
+- [x] 测试：MIME 表全集、glob（`**/*.map`、深路径、点文件）、base 正命中/负命中
 
 ### Task 4: internal/publish — diff 计划、上传、prune
 
