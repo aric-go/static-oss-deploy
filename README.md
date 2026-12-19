@@ -85,23 +85,31 @@ sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
 | 4 | 网络 / 超时 |
 | 5 | `build` 命令失败 |
 
+## 文档
+
+- [在线文档](https://aric-go.github.io/static-oss-deploy/) — Rspress 文档站
+- [快速开始](https://aric-go.github.io/static-oss-deploy/quick-start) — 五分钟发一份 dist 上去
+- [命令参考](https://aric-go.github.io/static-oss-deploy/commands/) — `init` 与 `deploy` 的全部参数
+- [配置](https://aric-go.github.io/static-oss-deploy/configuration) — `.sod.yaml` 字段与凭据
+- [发布时发生了什么](https://aric-go.github.io/static-oss-deploy/how-it-works) — 九步流程与取舍
+- [常见问题](https://aric-go.github.io/static-oss-deploy/faq) — 白屏、乱码、403、增量失效
+
 ## 文档站
+
+文档源在 `__sites__/`，站点配置是根目录的 `rspress.config.ts`（`root` 指向 `__sites__`，`base` 读 `DOC_BASE`，默认 `/static-oss-deploy/`）。
 
 ```sh
 pnpm install       # 一次性：装 devDependencies（@rspress/core 2.1.6，lockfile 锁定）
-pnpm docs          # 本地预览（base 固定 /static-oss-deploy/）
+pnpm docs          # 本地预览
 pnpm docs:build    # 产物 doc_build/
+pnpm docs:preview  # 预览构建结果
 ```
 
-push 到 `main` 时 `.github/workflows/docs.yml` 用 `pnpm install --frozen-lockfile` 装依赖、`pnpm docs:build` 构建，再发到 GitHub Pages：<https://aric-go.github.io/static-oss-deploy/>。
+push 到 `main` 时 `.github/workflows/docs.yml` 用 `pnpm install --frozen-lockfile` 装依赖、`pnpm docs:build` 构建，再发到 GitHub Pages：<https://aric-go.github.io/static-oss-deploy/>。`configure-pages` 带 `enablement: true`，Pages 未开启会自动打开。
 
-仓库的 Pages source 已设为 **GitHub Actions**；没有"未开启就跳过"的保护分支，Pages 没开的话 deploy job 会直接失败。Pages 未开启时可先执行：
+新增页面要同时改两处：在 `__sites__/` 放 `.mdx`，再到 `rspress.config.ts` 的 `sidebar` 里登记——显式配置 nav 之后 Rspress 不再从 `_meta.json` 生成侧边栏。升级 Rspress 时改 `package.json` 版本、重跑 `pnpm install` 并提交新的 `pnpm-lock.yaml`。
 
-```sh
-gh api -X POST repos/aric-go/static-oss-deploy/pages -f build_type=workflow
-```
-
-注意项目页只出现在仓库 owner 的域名下（`aric-go.github.io`），换到别的账号名下地址就会变。升级 Rspress 时改 `package.json` 版本、重跑 `pnpm install` 并提交新的 `pnpm-lock.yaml`；`pnpm/action-setup` 处不要写 `with: version`，版本以 `packageManager` 为唯一来源，否则会报 `Multiple versions of pnpm specified`。
+`pnpm/action-setup` 处不要写 `with: version`：版本以 `packageManager` 为唯一来源，两处都写会以 `Multiple versions of pnpm specified` 直接失败。
 
 ## 开发
 

@@ -1,0 +1,101 @@
+---
+title: 常见问题
+description: 白屏、乱码、权限、增量失效等问题的排查方法
+---
+
+# 常见问题
+
+## 发布成功但页面白屏
+
+大概率是 base 不匹配。看发布输出里有没有这条：
+
+```text
+warning: dist/index.html has 1 root-absolute reference(s);
+         set the build base to /apps/gh_pages/my-docs/ or those assets will 404
+```
+
+再直接确认 `index.html` 里的资源是不是 `/assets/...`：
+
+```bash
+grep -o 'src="[^"]*"' dist/index.html | head
+```
+
+根绝对路径（`/assets/...`）在前缀站点下一定 404。把构建的 `base` 设成前缀即可：Vite/VitePress 用 `base`，MkDocs 用 `site_url` 的路径部分，Rspress 用 `--base`。
+
+## 中文乱码
+
+先确认文件扩展名在 MIME 表里。`.html` 会带 `charset=utf-8`；自定义扩展名（例如 `.txt` 之外的模板文件）会落到 `application/octet-stream`，浏览器按未知类型处理，自然乱码。
+
+发布输出里的 `unknown content type` 警告就是在提示这件事。
+
+## 改完内容刷新还是旧的
+
+`sod` 给的是 `public, no-cache`：浏览器每次回源验证，OSS 返回 304 或新内容，刷新即生效。如果前面套了 CDN，需要在 CDN 侧刷新缓存——那一层不归 `sod` 管。
+
+## 第二次发布没变快
+
+看摘要里的 `unchanged`。ETag 只有**单段上传**才等于 MD5；分片上传的 ETag 带 `-<段数>`，无法与本地 MD5 比较，只能退化成比大小，一致就跳过。最坏情况是多传，不会传错。
+
+## 403 AccessDenied
+
+profile 的 AK 对该 bucket / prefix 至少需要：
+
+- `oss:PutObject`（上传）
+- `oss:ListObjects`（算计划）
+- `oss:DeleteObject`（仅 `--prune` 时需要）
+
+只有 `--prune` 报 403、普通发布正常，就是这个权限缺了。
+
+## 提示 cannot locate home directory 或 profile not found
+
+```bash
+aliyun configure list
+aliyun configure --profile <name>
+```
+
+`sod` 只读 `~/.aliyun/config.json`，不会读环境变量里的 AK。profile 名写错时错误信息会列出可用的名字。
+
+## 提示 prefix needs at least 3 path segments
+
+```text
+prefix needs at least 3 path segments (e.g. apps/gh_pages/my-docs), got "my-docs"
+```
+
+这是刻意的限制：前缀越浅，`--prune` 越容易碰到别人的对象。改成三段以上再发布。
+
+## 上传到一半断了
+
+直接重跑 `sod deploy`。PUT 是幂等的，内容一致的文件会被判定 unchanged 跳过，不会重复写。
+
+## 符号链接没有被发布
+
+`dist` 里的符号链接会被跳过（不跟随），并在输出里列出前几个：
+
+```text
+warning: 2 symlinks skipped (not followed): ["latest", "assets/current"]
+```
+
+需要发布真实文件：构建时把内容复制进来，而不是依赖软链。
+
+## 提示 unknown field
+
+`.sod.yaml` 用 `yaml.KnownFields(true)` 解析，未知字段直接报错（退出码 2）。这是为了避免“字段名打错、配置其实没生效”。按[配置](/configuration)的字段表核对拼写。
+
+## 删除候选数量异常
+
+```text
+refusing to delete 812 objects: more leftovers than local files (412);
+verify oss prefix and dist, or pass --force
+```
+
+先确认 `oss` 的 prefix 与 `dist` 指向同一个站。确认无误后再 `--force`，不要为了“跑通”直接加参数。
+
+## 能不能只发布一个子目录
+
+可以，`dist` 指向那个目录即可；远端结构与本地目录一一对应。
+
+## 相关
+
+- [发布时发生了什么](/how-it-works)
+- [配置](/configuration)
+- [命令参考](/commands)

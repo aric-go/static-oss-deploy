@@ -1,0 +1,67 @@
+---
+title: 文档站
+description: 本站的构建方式与 GitHub Pages 部署
+---
+
+# 文档站
+
+这一页自己是怎么发出来的：工具发 OSS，本站发 GitHub Pages——目标不同，套路一样，构建产物交给平台，版本交给 git。
+
+## 本地构建
+
+```bash
+pnpm install        # @rspress/core 2.1.6，由 pnpm-lock.yaml 锁定
+pnpm docs           # 本地预览
+pnpm docs:build     # 产物 doc_build/
+pnpm docs:preview   # 预览构建结果
+```
+
+文档源在 `__sites__/`，站点配置是仓库根的 `rspress.config.ts`（`root` 指向 `__sites__`，`base` 读 `DOC_BASE`）。项目页挂在子路径下，所以 `base` 恒为 `/static-oss-deploy/`——漏了就是[白屏](/faq)那件事。
+
+## 目录结构
+
+```text
+├── __sites__/
+│   ├── index.mdx            # 介绍
+│   ├── quick-start.mdx      # 快速开始
+│   ├── configuration.mdx    # 配置
+│   ├── how-it-works.mdx     # 发布时发生了什么
+│   ├── workflows.mdx        # 工作流
+│   ├── faq.mdx              # 常见问题
+│   ├── docs-site.mdx        # 本站说明（本页）
+│   └── commands/            # 命令参考
+├── rspress.config.ts        # nav / sidebar / base
+└── .github/workflows/docs.yml
+```
+
+## CI
+
+push `main` 或手动触发，`.github/workflows/docs.yml` 依次执行：
+
+1. `actions/checkout@v4`
+2. `pnpm/action-setup@v4` —— 不写 `with: version`，版本只由 `packageManager` 决定
+3. `actions/setup-node@v4` —— Node 22，`cache: pnpm`
+4. `pnpm install --frozen-lockfile` → `pnpm docs:build`（`DOC_BASE=/static-oss-deploy/`）
+5. `actions/configure-pages@v5` → `upload-pages-artifact@v3` → `deploy-pages@v4`
+
+## 仓库侧配置
+
+Pages source 设为 **GitHub Actions**，`configure-pages` 带 `enablement: true`，未开启时会自动打开：
+
+```bash
+gh api -X POST repos/aric-go/static-oss-deploy/pages -f build_type=workflow
+```
+
+站点地址是 [https://aric-go.github.io/static-oss-deploy/](https://aric-go.github.io/static-oss-deploy/)。项目页只出现在**仓库 owner** 的域名下，换成别人的账号，`<name>.github.io/<repo>/` 一定 404。
+
+## 维护约定
+
+- **pnpm 版本只有一个来源**：`package.json` 的 `packageManager`。action 里再写 `with: version` 会以 `Multiple versions of pnpm specified` 直接失败
+- **升级 Rspress**：改 `package.json` 版本 → `pnpm install` → 提交新的 `pnpm-lock.yaml`
+- **新增页面**：在 `__sites__/` 放 `.mdx`，再到 `rspress.config.ts` 的 `sidebar` 里加一项——显式配置了 nav 之后，Rspress 不再从 `_meta.json` 自动生成侧边栏
+- **历史 Markdown**：`docs/` 下是设计文档与计划，不参与构建
+
+## 相关
+
+- [快速开始](/quick-start)
+- [配置](/configuration)

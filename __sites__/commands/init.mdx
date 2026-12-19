@@ -1,0 +1,92 @@
+---
+title: init
+description: 生成 .sod.yaml 配置骨架
+---
+
+# init
+
+写出 `.sod.yaml`。不带参数时生成一份可手工填写的骨架，`oss` 留在注释里；带上 `oss` 时先校验再落盘。
+
+别名：`i`、`in`
+
+## 语法
+
+```bash
+sod init [oss-uri] [flags]
+sod i
+```
+
+## 参数
+
+| 参数 | 别名 | 默认 | 说明 |
+|------|------|------|------|
+| `[oss-uri]` | — | 空 | 位置参数形式的 `oss://<bucket>/<prefix>/` |
+| `--oss` | `-o` | 空 | 同上，flag 写法；与位置参数同时存在时位置参数优先 |
+| `--profile` | `-P` | 空 | 写进配置的 profile 名；不存在时只警告，不阻断 |
+| `--dist` | `-d` | `./dist` | 产物目录；等于默认值时不写进文件 |
+| `--config` | `-c` | `.sod.yaml` | 输出路径 |
+| `--force` | `-f` | `false` | 覆盖已存在的文件 |
+
+## 行为
+
+**不带 `oss`**
+
+不交互提问，直接写出骨架：
+
+```yaml
+# oss: oss://<bucket>/apps/gh_pages/<site>/
+profile: ""
+dist: ./dist
+build: ""
+# exclude: []
+```
+
+并提示下一步：
+
+```text
+created /path/.sod.yaml
+next: set oss in .sod.yaml, then run sod deploy -n
+```
+
+**带 `oss`**
+
+先用与 `deploy` 相同的规则校验（`oss://` 前缀、bucket 名合法、prefix 至少三段），通过后把规范化后的 URI 写进配置，`-P` / `-d` 一并落盘：
+
+```bash
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta -d ./doc_build
+```
+
+```yaml
+oss: oss://mt-elp-beta/apps/gh_pages/my-docs/
+profile: "mt-elp-beta"
+dist: doc_build
+```
+
+**已存在**
+
+```text
+/path/.sod.yaml already exists (pass --force to overwrite)
+```
+
+退出码 2，不会静默覆盖。
+
+## 示例
+
+```bash
+# 生成骨架，手工填 oss
+sod init
+
+# 一次填好
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
+
+# 写到别的位置
+sod init -c configs/docs.sod.yaml
+
+# 重写已有配置
+sod init oss://mt-elp-beta/apps/gh_pages/docs-b/ -f
+```
+
+## 相关
+
+- [配置](/configuration)
+- [deploy](/commands/deploy)

@@ -1,0 +1,107 @@
+---
+title: 工作流
+description: 首次上线、日常发布、回滚与清理的推荐做法
+---
+
+# 工作流
+
+`sod` 只管把目录推上去，所以工作流的重点在**它两侧**：构建时 base 要对，发布后要能快速回退。
+
+## 首次上线
+
+```bash
+# 1. 构建，注意 base 与即将使用的前缀一致
+pnpm build                     # base: /apps/gh_pages/my-docs/
+
+# 2. 写配置
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
+
+# 3. 预演，确认 added 数量与本地文件数吻合
+sod deploy -n
+
+# 4. 发布
+sod deploy
+
+# 5. 控制台一次性配置静态网站托管（索引 index.html、错误 404.html）
+```
+
+首次建议先 `-n`：如果 `added` 数量和本地文件数差很多，通常是 `dist` 指错目录或 `exclude` 写太宽。
+
+## 日常更新
+
+```bash
+git pull
+pnpm build
+sod deploy
+```
+
+摘要里关注三个数：
+
+```text
+✓ done: 15 uploaded, 0 deleted, 397 skipped, 1.2 MB in 2.1s
+```
+
+- `uploaded` 远大于本次实际改动 → 大量文件被判定为 changed，检查构建是否每次都产生不同的 hash
+- `skipped` 接近 0 → 同上，增量失效
+- `remote-only` 一直增长 → 远端有历史残留，考虑 `--prune`
+
+## 让发布自带构建
+
+```yaml
+# .sod.yaml
+build: "pnpm build"
+```
+
+```bash
+sod deploy           # 构建 + 发布
+sod deploy --no-build # 只重传现成产物
+```
+
+构建失败会停在上传之前，不会出现“新 HTML 指向还没上传的 JS”。
+
+## 回滚
+
+版本库是 git，回滚就是重新发布旧提交：
+
+```bash
+git checkout <旧提交>
+pnpm build
+sod deploy
+```
+
+不需要版本目录、快照或单独的回滚命令。回滚后大部分文件内容与远端再次一致，会被判为 unchanged，实际只上传差异部分。
+
+如果想保留当前分支的工作，用 `git stash` 或 `git worktree` 更稳。
+
+## 清理远端残留
+
+```bash
+sod deploy -n -p       # 先看会删什么
+sod deploy -p          # 真的删
+```
+
+删除集合永远等于“远端 prefix 下的对象 − 本地文件”，不会碰到 prefix 之外的东西。候选数量超过本地文件数时会被守卫拦下：
+
+```text
+refusing to delete 812 objects: more leftovers than local files (412);
+verify oss prefix and dist, or pass --force
+```
+
+出现这个提示先检查 `oss` 与 `dist` 是否配对，不要直接 `--force`。
+
+## 一个 bucket 多个站
+
+prefix 就是隔离边界，每站一份配置：
+
+```text
+oss://mt-elp-beta/apps/gh_pages/docs-a/
+oss://mt-elp-beta/apps/gh_pages/docs-b/
+```
+
+各自 `sod deploy -c` 或各自在自己的目录里执行即可。因为 prefix 至少三段，`--prune` 也越不过边界。
+
+## 相关
+
+- [快速开始](/quick-start)
+- [配置](/configuration)
+- [常见问题](/faq)

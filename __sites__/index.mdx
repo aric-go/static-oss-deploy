@@ -1,0 +1,96 @@
+---
+overview: true
+title: 介绍
+description: sod —— 把构建好的静态目录发布到阿里云 OSS 前缀
+---
+
+# sod
+
+`sod`（static oss deploy）是一个基于 Go 的命令行工具，把**已经构建好的静态目录**同步到阿里云 OSS 的一个固定前缀，做出 GitHub Pages 风格的私有文档站。
+
+它只做发布这一件事：不构建站点、不做版本目录、不做 CDN 与鉴权。构建交给你的框架（VitePress / Rspress / MkDocs…），版本交给 git，回滚就是 `git checkout` 旧提交再发一次。
+
+## 特性
+
+- **增量发布**：本地 MD5 与远端 ETag 比对，未变文件跳过，几百页的站第二次发布从分钟级掉到秒级
+- **Content-Type 自判**：按扩展名映射，文本类统一带 `charset=utf-8`，不靠 OSS 猜
+- **缓存可预测**：全站 `public, no-cache`，发完刷新就能看到新内容
+- **先计划后执行**：`-n` 是只读的 dry-run，打印将上传、将删除的对象，不调用任何写接口
+- **删除有守卫**：只有 `--prune` 才删，prefix 少于 3 段或删除量异常时直接拒绝启动
+- **凭据不进仓库**：只读本机 `~/.aliyun/config.json` 的 profile，AK/SK 不进配置文件、不进命令行
+
+## 安装
+
+```bash
+git clone https://github.com/aric-go/static-oss-deploy.git
+cd static-oss-deploy
+just macos-build        # 产出 dist/sod
+just macos-link         # 软链到 /usr/local/bin/sod
+sod --version
+```
+
+三平台交叉编译用 `just build-all`，产物在 `dist/`（macOS / Linux / Windows）。
+
+## 初始化
+
+```bash
+cd your-docs
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
+```
+
+生成 `.sod.yaml`；已存在时拒绝覆盖，加 `-f` 才重写。不带参数执行 `sod init` 会写出一份 `oss` 被注释掉的骨架，不会交互提问。
+
+## 第一次发布
+
+```bash
+sod deploy -n          # 先看计划，不写任何东西
+sod deploy             # 再发
+```
+
+```
+sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
+  profile mt-elp-beta · 412 files · 38.2 MB local
+  added 12 · changed 3 · unchanged 397 · remote-only 2
+  uploading 15 files (1.2 MB) …
+✓ done: 15 uploaded, 0 deleted, 397 skipped, 1.2 MB in 2.1s
+```
+
+## 核心概念
+
+| 概念 | 说明 |
+|------|------|
+| `.sod.yaml` | 站点配置，放项目根：`oss` / `profile` / `dist` / `build` / `exclude` |
+| prefix | bucket 内的固定前缀，至少 3 段，如 `apps/gh_pages/my-docs` |
+| profile | `~/.aliyun/config.json` 里的凭据条目，支持 AK 与 StsToken 两种模式 |
+| 计划 | 本地与远端 diff 的四个集合：added / changed / unchanged / remote-only |
+| prune | 删除“远端有、本地没有”的对象，默认关闭，需要显式 `--prune` |
+
+## 命令速览
+
+| 命令 | 别名 | 作用 |
+|------|------|------|
+| `init` | `i`、`in` | 写 `.sod.yaml`（无参写骨架，带 uri 直接填好） |
+| `deploy` | `d`、`dp` | 发布到配置里的 OSS 前缀 |
+
+`deploy` 的 flag：`-n/--dry-run`、`-p/--prune`、`-f/--force`、`-c/--config`、`-P/--profile`、`--no-build`。完整参数见[命令参考](/commands)。
+
+## 目录
+
+```text
+├── cmd/                          # Cobra 命令定义（root / init / deploy / build）
+├── internal/config/              # .sod.yaml 解析、模板、文案
+├── internal/profile/             # 读取 ~/.aliyun/config.json
+├── internal/scan/                # dist 扫描、exclude glob、MIME、base 检查
+├── internal/publish/             # 计划、上传、prune、OSS SDK 封装
+├── __sites__/                    # 本站 Rspress 文档源
+├── rspress.config.ts             # 文档站配置
+├── .github/workflows/docs.yml    # 文档站构建与 Pages 部署
+└── justfile                      # 构建与本地链接任务
+```
+
+## 下一步
+
+- [快速开始](/quick-start)：五分钟把一份 dist 发上去
+- [命令参考](/commands)：`init` 与 `deploy` 的全部参数
+- [发布时发生了什么](/how-it-works)：九步流程，以及每个取舍的理由
+- [配置](/configuration)：字段、校验与凭据来源

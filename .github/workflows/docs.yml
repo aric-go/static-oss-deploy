@@ -39,11 +39,16 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Project site lives at https://<user>.github.io/<repo>/; the base path
-      # is fixed in the package.json scripts.
+      # Project site lives at https://<owner>.github.io/<repo>/; the base path
+      # is fixed in the package.json scripts and repeated here for DOC_BASE,
+      # which rspress.config.ts reads.
       - run: pnpm docs:build
+        env:
+          DOC_BASE: /static-oss-deploy/
 
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -92,14 +92,15 @@ internal/publish/prune.go       删除候选与安全守卫
 internal/publish/oss.go         OSS SDK 封装（List/Put/Delete）与错误退出码
 internal/config/assets/strings.yml   banner / welcome / description 文案
 justfile                         构建、运行、上传任务
-__sites__/index.md               单页文档站（Rspress）
+__sites__/                       多页文档站（Rspress，源）＋ commands/ 命令参考
+rspress.config.ts                文档站 nav / sidebar / base
 ```
 
 **版本**：源码默认值 `1.0.0` 只是 fallback；构建时由 `-ldflags "-X cmd.version=$(vst show)"` 注入，版本来源见 `vstamp.yaml`（读 `package.json`）。不要在命令里写死版本。
 
 **配置**：`//go:embed assets/strings.yml` 把文案编译进二进制，`InitConfig()` 用 `viper.ReadConfig(f)` 从 embed.FS 读取。当前没有外部配置文件；用户级配置若需要，约定位置为 `~/.config/<cli_name>/config.yml`。
 
-**文档站**：Rspress 由 devDependencies 提供（`@rspress/core` 固定 `2.1.6`，`pnpm-lock.yaml` 锁定整棵依赖树），文档只有 `__sites__/index.md` 一个文件。`--base /static-oss-deploy/` 已写进 package.json 脚本。`.github/workflows/docs.yml` 在 push main 时 `pnpm install --frozen-lockfile` → `pnpm docs:build` → 上传 `doc_build` 并部署到 GitHub Pages（`https://aric-go.github.io/static-oss-deploy/`）。仓库 Pages source 已设为 GitHub Actions，未开启时 deploy job 会直接报错而不是静默跳过。升级 Rspress 时同步改 package.json 版本并提交新的 lockfile。
+**文档站**：Rspress 由 devDependencies 提供（`@rspress/core` 固定 `2.1.6`，`pnpm-lock.yaml` 锁定整棵依赖树），文档源在 `__sites__/`，由根目录 `rspress.config.ts` 统一配置 `root` / `base` / nav / sidebar（参考 aric-go/gfl 的写法）。`base` 恒为 `/static-oss-deploy/`：package.json 脚本用 `--base` 传入，CI 另设 `DOC_BASE` 环境变量。`.github/workflows/docs.yml` 在 push main 时 `pnpm install --frozen-lockfile` → `pnpm docs:build` → 上传 `doc_build` 并部署到 GitHub Pages（`https://aric-go.github.io/static-oss-deploy/`）；`configure-pages` 带 `enablement: true`。新增页面要在 `rspress.config.ts` 的 `sidebar` 里登记——显式 nav 之后 Rspress 不再从 `_meta.json` 生成侧边栏。升级 Rspress 时同步改 package.json 版本并提交新的 lockfile。
 
 ## 新增命令
 
@@ -108,7 +109,7 @@ __sites__/index.md               单页文档站（Rspress）
 3. 所有 flag 必须用带短名的 `StringP` / `BoolP` / `IntP` 等 `P` 系列方法，不要使用无短名的 `String` / `Bool` / `Int`。
 4. 文案集中在 `internal/config/assets/strings.yml`，由 Viper 读取，不硬编码在命令里。
 5. 有初始化 `init` 命令时，模板文件放在 `internal/config/assets/`，用 `//go:embed` 打进二进制。
-6. 更新后同步 `README.md`、`llms.txt` 和 `__sites__/index.md`。
+6. 更新后同步 `README.md`、`llms.txt` 和 `__sites__/`（命令页放 `__sites__/commands/<name>.mdx`，并在 `rspress.config.ts` 的 `sidebar` 里登记）。
 7. `docs/requirements/` 下按 `NNN-标题.md` 三位数字编号命名（如 `001-prompt.md`），新文档沿用下一个可用编号；`docs/superpowers/` 沿用其自身规则。
 
 ## 测试策略

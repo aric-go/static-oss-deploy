@@ -1,0 +1,49 @@
+---
+title: 命令总览
+description: sod 的全部命令、别名与分组
+---
+
+# 命令总览
+
+`sod` 只有两个业务命令：`init` 写配置，`deploy` 发布。
+
+| 命令 | 别名 | 作用 |
+|------|------|------|
+| [`init`](/commands/init) | `i`、`in` | 写 `.sod.yaml`（无参写骨架，带 uri 直接填好） |
+| [`deploy`](/commands/deploy) | `d`、`dp` | 扫描 `dist`，diff 远端，上传差异部分 |
+
+## 配置与初始化
+
+### `init` · 写配置
+
+```bash
+sod init                                             # 骨架，oss 留注释
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
+```
+
+不带参数时不交互提问，直接写出一份可手工填写的骨架；带 `oss` 时先校验再落盘。详见 [init](/commands/init)。
+
+## 发布
+
+### `deploy` · 发布
+
+```bash
+sod deploy            # 发布
+sod deploy -n         # dry-run，只打印计划
+sod deploy -p         # 顺带删除远端残留
+```
+
+详见 [deploy](/commands/deploy)。
+
+## 退出码
+
+| 码 | 含义 |
+|----|------|
+| 0 | 成功 |
+| 1 | OSS 调用失败 |
+| 2 | 配置 / 本地校验失败 |
+| 3 | 认证或权限 |
+| 4 | 网络 / 超时 |
+| 5 | `build` 命令失败 |
+
+规则细节见[发布时发生了什么](/how-it-works#退出码)。

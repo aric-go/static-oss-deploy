@@ -1,0 +1,13 @@
+[
+  { "type": "file", "name": "index", "label": "总览" },
+  {
+    "type": "custom-link",
+    "label": "配置与发布",
+    "collapsible": true,
+    "collapsed": false,
+    "items": [
+      { "type": "custom-link", "label": "init · 初始化", "link": "/commands/init" },
+      { "type": "custom-link", "label": "deploy · 发布", "link": "/commands/deploy" }
+    ]
+  }
+]

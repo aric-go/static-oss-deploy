@@ -1,0 +1,171 @@
+---
+title: 配置
+description: .sod.yaml 的字段、校验规则与凭据来源
+---
+
+# 配置
+
+`sod` 只读两种东西：项目里的 `.sod.yaml`，和本机 `~/.aliyun/config.json` 里的 profile。没有全局配置、没有环境变量覆盖、没有命令行传 AK。
+
+## 配置文件
+
+默认在**当前工作目录**找 `.sod.yaml`，可用 `-c` 指定其他路径。配置里的相对路径（`dist`）以**配置文件所在目录**为基准。
+
+```yaml
+# .sod.yaml
+oss: oss://mt-elp-beta/apps/gh_pages/my-docs/
+profile: mt-elp-beta
+dist: ./dist
+build: ""
+# exclude:
+#   - "**/*.map"
+```
+
+`sod init` 生成的骨架长这样，`oss` 被注释掉，改完再发布：
+
+```yaml
+# sod site config
+#
+# oss     bucket + prefix in one uri; the prefix needs at least 3 segments
+#         e.g. oss://mt-elp-beta/apps/gh_pages/my-docs/
+# profile aliyun CLI profile from ~/.aliyun/config.json; empty means current
+# dist    build output directory, relative to this file
+# oss: oss://<bucket>/apps/gh_pages/<site>/
+profile: ""
+dist: ./dist
+
+# build  (optional) shell command run before deploy, in this file's directory
+#         e.g. "pnpm build" — a non-zero exit aborts the deploy
+build: ""
+
+# exclude (optional): defaults to ["**/*.map", "**/.DS_Store"], [] disables
+# exclude: []
+```
+
+## 字段参考
+
+| 字段 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `oss` | `string` | 必填 | `oss://<bucket>/<prefix>/`，bucket 与 prefix 写在一起 |
+| `profile` | `string` | 空 = `current` | `~/.aliyun/config.json` 里的 profile 名 |
+| `dist` | `string` | `./dist` | 构建产物目录，相对配置文件；绝对路径原样使用 |
+| `build` | `string` | 空 | 发布前要跑的 shell 命令，在配置文件所在目录执行；非 0 退出则中止发布（退出码 5） |
+| `exclude` | `[]string` | `["**/*.map", "**/.DS_Store"]` | glob 列表，写 `[]` 表示不排除 |
+
+### oss：bucket 与 prefix
+
+- 必须以 `oss://` 开头
+- bucket 必须是 3–63 位小写字母、数字、连字符
+- prefix 至少 **3 段**（如 `apps/gh_pages/my-docs`）。前缀太浅，`--prune` 就有机会碰到别人的对象，所以直接拒绝启动
+- prefix 不允许出现 `.` 与 `..` 段
+- 尾斜杠可有可无，解析后统一补上
+
+### build：发布前构建
+
+```yaml
+build: "pnpm build"
+```
+
+`sh -c` 执行，工作目录是配置文件所在目录。适合让发布流程自带构建：
+
+```bash
+sod deploy               # 先 build，再发布
+sod deploy --no-build    # 跳过 build，用现成的 dist
+```
+
+构建失败会立即中止，不会上传半个站。
+
+### exclude：排除文件
+
+```yaml
+exclude:
+  - "**/*.map"
+  - "**/.DS_Store"
+  - "legacy/**"
+```
+
+- `**` 跨目录，`*` 不跨目录
+- 匹配的是 `dist` 内的相对路径
+- 显式写 `exclude: []` 表示什么都不排除；字段缺省才用默认值
+
+## 校验
+
+启动时就做完，有问题直接退出（退出码 2），不会带着错配置跑一半：
+
+- 未知字段报错（`yaml.KnownFields(true)`）。拼错字段名不会被静默忽略，避免“改了配置却没生效”
+- `oss` 缺失、格式不对、prefix 段数不足
+- 配置文件不存在、无法解析
+- `dist` 不存在或为空
+
+## 凭据
+
+条目来自阿里云 CLI 的配置，`sod` 只读不写：
+
+```bash
+aliyun configure --profile mt-elp-beta
+```
+
+`~/.aliyun/config.json` 里一条 profile 的关键字段：
+
+| 字段 | 用途 |
+|------|------|
+| `access_key_id` / `access_key_secret` | AK 模式 |
+| `sts_token` | `mode: StsToken` 时必填 |
+| `region_id` | 拼出 `https://oss-<region>.aliyuncs.com` |
+| `endpoint` | 显式指定时优先于 `region_id` |
+| `current` | `profile` 为空时使用它 |
+
+profile 的优先级（从高到低）：
+
+1. `-P / --profile` 命令行参数
+2. 配置里的 `profile`
+3. `~/.aliyun/config.json` 的 `current`
+
+`sod` 支持的 `mode` 是 `ak`（含空值）与 `ststoken`。其他模式直接报错，不猜。错误信息与日志里不会出现任何密钥。
+
+## 配置示例
+
+### 一个 bucket 放多个站
+
+用 prefix 隔离，互不影响：
+
+```yaml
+# docs-a/.sod.yaml
+oss: oss://mt-elp-beta/apps/gh_pages/docs-a/
+```
+
+```yaml
+# docs-b/.sod.yaml
+oss: oss://mt-elp-beta/apps/gh_pages/docs-b/
+```
+
+### 发布流程自带构建
+
+```yaml
+oss: oss://mt-elp-beta/apps/gh_pages/my-docs/
+profile: mt-elp-beta
+dist: ./doc_build
+build: "pnpm docs:build"
+```
+
+此时 `sod deploy` 一条命令完成构建与发布；只想重传现成产物时用 `--no-build`。
+
+### 换 region 或自建 endpoint
+
+```json
+{
+  "name": "mt-elp-beta",
+  "mode": "AK",
+  "access_key_id": "…",
+  "access_key_secret": "…",
+  "region_id": "cn-hangzhou"
+}
+```
+
+想走自定义域名时在同一条 profile 里加 `endpoint`，它会覆盖由 `region_id` 推导的地址。
+
+## 相关
+
+- [命令参考](/commands)
+- [发布时发生了什么](/how-it-works)
+- [常见问题](/faq)

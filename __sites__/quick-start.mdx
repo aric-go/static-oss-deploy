@@ -1,0 +1,108 @@
+---
+title: 快速开始
+description: 五分钟把一份构建好的 dist 发布到 OSS 前缀
+---
+
+# 快速开始
+
+本指南带你完成一次完整的「构建 → 配置 → 预演 → 发布」流程。
+
+## 1. 构建站点
+
+`sod` 不负责构建，产物目录是它的输入。任何静态站都一样：
+
+```bash
+pnpm build          # 以 Rspress 为例，产出 ./dist
+```
+
+## 2. 写配置
+
+配置文件名固定为 `.sod.yaml`，放在项目根，也可以放在任意位置用 `-c` 指过去。
+
+```bash
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
+```
+
+等价于手写：
+
+```yaml
+oss: oss://mt-elp-beta/apps/gh_pages/my-docs/
+profile: mt-elp-beta
+dist: ./dist
+```
+
+`prefix` 至少三段（这里是 `apps/gh_pages/my-docs`），这是 `--prune` 的安全底座，少一段直接拒绝启动。
+
+## 3. 确认凭据
+
+`sod` 只从阿里云 CLI 的配置读凭据：
+
+```bash
+aliyun configure --profile mt-elp-beta
+aliyun configure list          # 确认 profile 存在且当前选中
+```
+
+`profile` 留空或 `-P` 都不传时，使用 `~/.aliyun/config.json` 里的 `current`。
+
+## 4. 预演
+
+```bash
+sod deploy -n
+```
+
+```
+sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
+  profile mt-elp-beta · 412 files · 38.2 MB local
+  added 12 · changed 3 · unchanged 397 · remote-only 2
+[dry-run] would upload 15 files (1.2 MB)
+  + index.html (12.4 kB)
+  + assets/app.js (318.2 kB)
+  …
+```
+
+`-n` 只读：列举远端、算计划、打印，不调用任何写接口。
+
+## 5. 发布
+
+```bash
+sod deploy
+```
+
+上传是 8 路并发，顺序固定：先非 HTML，再 HTML，根 `index.html` 最后。断在中途也不要紧，PUT 幂等，重跑会跳过已上传且内容一致的文件。
+
+## 6. 打开站点
+
+在 bucket 上做一次性配置：
+
+- 控制台打开**静态网站托管**，索引文档 `index.html`、错误文档 `404.html`
+- 站点挂在前缀 URL 下，构建时的 `base` 必须等于该前缀，如 `/apps/gh_pages/my-docs/`
+
+`base` 漏了会白屏。`sod` 上传前会读根 `index.html`，发现 `src="/…"` 或 `href="/…"` 就警告并给出正确的前缀：
+
+```text
+warning: dist/index.html has 1 root-absolute reference(s);
+         set the build base to /apps/gh_pages/my-docs/ or those assets will 404
+```
+
+## 常用命令速查
+
+| 命令 | 说明 |
+|------|------|
+| `sod i` | 写 `.sod.yaml` 骨架 |
+| `sod d -n` | 预演，不写 |
+| `sod d` | 发布 |
+| `sod d -p` | 发布并删除远端残留 |
+| `sod d -P env-luca` | 临时换 profile |
+| `sod d --no-build` | 跳过配置里的 `build`，用现成的 dist |
+
+## 遇到问题
+
+```bash
+sod deploy -n              # 先看清计划
+sod deploy -c other.yaml   # 换配置文件
+sod --version              # 查看版本
+```
+
+白屏、乱码、403、二次发布没变快，都在[常见问题](/faq)里有逐条排查。
+
+更多场景见[工作流](/workflows)，机制细节见[发布时发生了什么](/how-it-works)。

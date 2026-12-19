@@ -1,0 +1,99 @@
+---
+title: 发布时发生了什么
+description: 九步流程，以及每个取舍背后的理由
+---
+
+# 发布时发生了什么
+
+一次 `sod deploy` 的顺序是固定的：
+
+1. 解析 `.sod.yaml`，校验 OSS URI 与 profile
+2. 有 `build` 就先执行（`sh -c`，工作目录 = 配置文件所在目录），失败即退出码 5
+3. 扫描 `dist`：跳过符号链接、按 `exclude` 过滤、算 MD5、定 Content-Type
+4. 列举远端 prefix（分页 1000，跳过目录占位对象）
+5. 生成计划：`added` / `changed` / `unchanged` / `remote-only`
+6. 检查根 `index.html` 有没有根绝对引用
+7. 上传（8 路并发）：先非 HTML，再 HTML，根 `index.html` 最后
+8. `--prune`：删除“远端有、本地没有”的对象
+9. 打印摘要
+
+下面解释其中几处不那么显然的决定。
+
+## Content-Type 必须自己判
+
+OSS 不会猜类型。`.js` 存成 `application/octet-stream`，浏览器直接拒绝执行；`.html` 缺 `charset=utf-8`，中文乱码。两种现象都是白屏级别、极难定位的问题。
+
+内置映射：
+
+| 类别 | 扩展名 | Content-Type |
+|------|--------|--------------|
+| 页面 | `.html` `.htm` | `text/html; charset=utf-8` |
+| 样式脚本 | `.css` `.js` `.mjs` | `text/css` / `text/javascript`，带 charset |
+| 数据 | `.json` `.map` `.xml` `.txt` `.md` | `application/json` / `application/xml` / `text/plain`，带 charset |
+| 图片 | `.svg` `.png` `.jpg` `.jpeg` `.gif` `.webp` `.avif` `.ico` | 对应 image 类型，svg 带 charset |
+| 字体 | `.woff` `.woff2` `.ttf` `.otf` `.eot` | `font/*` / `application/vnd.ms-fontobject` |
+| 二进制 | `.pdf` `.wasm` `.mp4` `.webm` `.mp3` `.zip` | 对应类型 |
+
+表里没有的扩展名回退 `application/octet-stream`，并在输出里点名：
+
+```text
+warning: unknown content type (application/octet-stream): ["data.bin"]
+```
+
+那是需要你补映射的信号，而不是可以忽略的噪音。
+
+## 缓存：全站 `public, no-cache`
+
+`no-cache` 不是不缓存，是“用前必须回源验证”。OSS 对带 `If-None-Match` 的请求返回 304，带宽几乎为零，代价只是每个资源多一次 RTT。
+
+换来的是**发完刷新就能看到新内容**。反过来（HTML 长缓存）会出现“页面是新的、JS 还是旧的”这种最难解释的故障。等真的需要提速，再按文件名里的内容哈希对静态资源开 `immutable`。
+
+## 增量：未变文件不重传
+
+本地算 MD5，和远端 ETag 比：
+
+- ETag 是 32 位十六进制 → 单段上传的 MD5，直接比
+- 含 `-`（分片上传）或格式不符 → 只能比大小，一致就跳过
+
+几百页的文档站，第二次发布从分钟级掉到秒级。
+
+## 上传顺序与“半成品窗口”
+
+OSS 没有 rename 或原子切换，逐文件覆盖必然存在一个“新 HTML + 旧资源”的窗口。把窗口压小的办法是控制顺序：**先传所有非 HTML，再传 HTML，根 `index.html` 放在最后**。
+
+发布中断也不会烂尾：PUT 幂等，重跑一次，已上传的会被跳过。回滚同理——`git checkout` 旧提交，重新构建、重新发布。
+
+## `--prune` 的安全边界
+
+删除集合永远等于 **“远端 prefix 下的对象 − 本地文件集合”**，没有任何手写路径删除的入口。另外还有三道闸：
+
+1. 不写 `--prune` 就绝不删除
+2. prefix 少于 3 段直接拒绝启动
+3. 候选数量 > 本地文件数时拒绝执行（说明 prefix 或 `dist` 很可能配错），要越过必须显式 `--force`
+
+删除前列清单，`-n` 只打印不执行。
+
+## base 检查
+
+站点挂在前缀 URL 下（`/apps/gh_pages/my-docs/`），如果构建时 `base` 还是 `/`，`index.html` 里的 `/assets/app.js` 就会 404，页面白屏。
+
+工具不改你的构建配置，但会在上传前读根 `index.html`（前 512KB），发现 `src="/…"` 或 `href="/…"` 就打警告，并给出正确的 base。正确做法是在构建配置里设 `base: '/apps/gh_pages/my-docs/'`（Vite/VitePress 的 `base`、MkDocs 的 `site_url` 路径部分、Rspress 的 `--base`）。
+
+## 退出码
+
+| 码 | 含义 | 常见原因 |
+|----|------|----------|
+| 0 | 成功 | — |
+| 1 | OSS 调用失败 | 其他 ServiceError、对象被占用等 |
+| 2 | 配置 / 本地校验失败 | 配置写错、prefix 段数不足、profile 不存在、`NoSuchBucket`、`InvalidBucketName`、`dist` 为空 |
+| 3 | 认证或权限 | `AccessDenied`、`InvalidAccessKeyId`、`InvalidAccessKeySecret`、`SignatureDoesNotMatch` |
+| 4 | 网络 / 超时 | 断网、DNS、超时 |
+| 5 | `build` 命令失败 | `pnpm build` 报错、依赖没装 |
+
+错误信息里不会出现任何密钥。
+
+## 相关
+
+- [命令参考](/commands/deploy)
+- [工作流](/workflows)
+- [常见问题](/faq)
