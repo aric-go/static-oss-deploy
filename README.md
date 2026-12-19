@@ -88,11 +88,20 @@ sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
 ## 文档站
 
 ```sh
-pnpm docs          # 本地预览（需要全局 @rspress/core@2.1.6）
+pnpm install       # 一次性：装 devDependencies（@rspress/core 2.1.6，lockfile 锁定）
+pnpm docs          # 本地预览（base 固定 /static-oss-deploy/）
 pnpm docs:build    # 产物 doc_build/
 ```
 
-push 到 `main` 时 `.github/workflows/docs.yml` 自动构建并发到 GitHub Pages（`https://aric-go.github.io/static-oss-deploy/`）。仓库设置里 Pages source 选 GitHub Actions；未开启时 workflow 会跳过部署（不报红）。私有仓库需 GitHub Pro 才能开 Pages。
+push 到 `main` 时 `.github/workflows/docs.yml` 用 `pnpm install --frozen-lockfile` 装依赖、`pnpm docs:build` 构建，再发到 GitHub Pages：<https://aric-go.github.io/static-oss-deploy/>。
+
+仓库的 Pages source 已设为 **GitHub Actions**；没有"未开启就跳过"的保护分支，Pages 没开的话 deploy job 会直接失败。Pages 未开启时可先执行：
+
+```sh
+gh api -X POST repos/aric-go/static-oss-deploy/pages -f build_type=workflow
+```
+
+注意项目页只出现在仓库 owner 的域名下（`aric-go.github.io`），换到别的账号名下地址就会变。升级 Rspress 时改 `package.json` 版本、重跑 `pnpm install` 并提交新的 `pnpm-lock.yaml`；`pnpm/action-setup` 处不要写 `with: version`，版本以 `packageManager` 为唯一来源，否则会报 `Multiple versions of pnpm specified`。
 
 ## 开发
 

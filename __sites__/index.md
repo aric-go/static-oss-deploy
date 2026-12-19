@@ -200,3 +200,33 @@ warning: dist/index.html has 1 root-absolute reference(s);
 同机还装着一个 `ossdep`，做的是"前端应用 dist 的版本化发布 + 回滚"：每次把 `versions/<v>/` 整体同步到 `latest/`，再全站改缓存头。
 
 `static-oss-deploy` 不重复这件事：文档站的版本库是 git，URL 恒定，所以不要版本目录、不要快照、不要回滚命令。两个工具各管一类发布，配置文件名也不同（`.sod.yaml` vs `.ossdep.yaml`），不会互相覆盖。
+
+## 这一页自己是怎么发出来的
+
+工具本身发 OSS，这一页却发在 GitHub Pages 上——发布目标不同，套路一样：构建产物丢给平台，版本交给 git。
+
+**本地构建**（Rspress 走 devDependencies，不再依赖全局安装）
+
+```sh
+pnpm install        # @rspress/core 2.1.6，由 pnpm-lock.yaml 锁定整棵依赖树
+pnpm docs           # 预览
+pnpm docs:build     # 产物 doc_build/
+```
+
+`package.json` 里三个脚本都带 `--base /static-oss-deploy/`，因为项目页挂在子路径下；base 漏了就是这个工具天天警告的那个白屏问题。
+
+**CI**（`.github/workflows/docs.yml`，push `main` 或手动触发）
+
+1. `actions/checkout@v4`
+2. `pnpm/action-setup@v4` —— 不写 `with: version`，版本只由 `package.json` 的 `packageManager: pnpm@10.22.0` 决定
+3. `actions/setup-node@v4` —— Node 22，`cache: pnpm`
+4. `pnpm install --frozen-lockfile` → `pnpm docs:build`
+5. `actions/configure-pages@v5` → `upload-pages-artifact@v3`（`doc_build`）→ `deploy-pages@v4`
+
+**仓库侧配置**（一次性）
+
+- Pages source = **GitHub Actions**：`gh api -X POST repos/aric-go/static-oss-deploy/pages -f build_type=workflow`
+- 没有"Pages 未开启就跳过"的 check job。之前那版把未开启吞成成功，结果连续几次 run 全绿、站点却一直 404；现在没开就直接失败，问题暴露在 CI 里
+- 地址是 <https://aric-go.github.io/static-oss-deploy/>。项目页只出现在 **仓库 owner** 的域名下，`<别的账号>.github.io/<repo>/` 永远 404
+
+**升级 Rspress**：改 `package.json` 的版本 → `pnpm install` → 提交新的 `pnpm-lock.yaml`。版本只维护一个来源，action 里的 `with: version` 和 `packageManager` 同时存在会让 action-setup 直接以 `Multiple versions of pnpm specified` 退出。
