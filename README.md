@@ -96,7 +96,7 @@ sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
 
 ## 文档站
 
-文档源在 `__sites__/`，站点配置是根目录的 `rspress.config.ts`（`root` 指向 `__sites__`，`base` 读 `DOC_BASE`，默认 `/static-oss-deploy/`）。
+文档源在 `__sites__/`，站点配置是根目录的 `rspress.config.ts`（`root` 指向 `__sites__`，`base` 默认 `/static-oss-deploy/`，可用 `DOC_BASE` 覆盖）。
 
 ```sh
 pnpm install       # 一次性：装 devDependencies（@rspress/core 2.1.6，lockfile 锁定）

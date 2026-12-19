@@ -6,9 +6,9 @@
   "license": "MIT",
   "scripts": {
     "release": "release-it",
-    "docs": "rspress dev --base /static-oss-deploy/",
-    "docs:build": "rspress build --base /static-oss-deploy/",
-    "docs:preview": "rspress preview --base /static-oss-deploy/"
+    "docs": "rspress dev",
+    "docs:build": "rspress build",
+    "docs:preview": "rspress preview"
   },
   "keywords": [
     "oss",

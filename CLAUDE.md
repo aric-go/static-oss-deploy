@@ -100,7 +100,7 @@ rspress.config.ts                文档站 nav / sidebar / base
 
 **配置**：`//go:embed assets/strings.yml` 把文案编译进二进制，`InitConfig()` 用 `viper.ReadConfig(f)` 从 embed.FS 读取。当前没有外部配置文件；用户级配置若需要，约定位置为 `~/.config/<cli_name>/config.yml`。
 
-**文档站**：Rspress 由 devDependencies 提供（`@rspress/core` 固定 `2.1.6`，`pnpm-lock.yaml` 锁定整棵依赖树），文档源在 `__sites__/`，由根目录 `rspress.config.ts` 统一配置 `root` / `base` / nav / sidebar（参考 aric-go/gfl 的写法）。`base` 恒为 `/static-oss-deploy/`：package.json 脚本用 `--base` 传入，CI 另设 `DOC_BASE` 环境变量。`.github/workflows/docs.yml` 在 push main 时 `pnpm install --frozen-lockfile` → `pnpm docs:build` → 上传 `doc_build` 并部署到 GitHub Pages（`https://aric-go.github.io/static-oss-deploy/`）；`configure-pages` 带 `enablement: true`。新增页面要在 `rspress.config.ts` 的 `sidebar` 里登记——显式 nav 之后 Rspress 不再从 `_meta.json` 生成侧边栏。升级 Rspress 时同步改 package.json 版本并提交新的 lockfile。
+**文档站**：Rspress 由 devDependencies 提供（`@rspress/core` 固定 `2.1.6`，`pnpm-lock.yaml` 锁定整棵依赖树），文档源在 `__sites__/`，由根目录 `rspress.config.ts` 统一配置 `root` / `base` / nav / sidebar（参考 aric-go/gfl 的写法）。`base` 只在 `rspress.config.ts` 定义一处，默认 `/static-oss-deploy/`（可用 `DOC_BASE` 覆盖），脚本与 CI 都不再传 `--base`。`.github/workflows/docs.yml` 在 push main 时 `pnpm install --frozen-lockfile` → `pnpm docs:build` → 上传 `doc_build` 并部署到 GitHub Pages（`https://aric-go.github.io/static-oss-deploy/`）；`configure-pages` 带 `enablement: true`。新增页面要在 `rspress.config.ts` 的 `sidebar` 里登记——显式 nav 之后 Rspress 不再从 `_meta.json` 生成侧边栏。升级 Rspress 时同步改 package.json 版本并提交新的 lockfile。
 
 ## 新增命令
 

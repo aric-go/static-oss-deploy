@@ -16,7 +16,7 @@ pnpm docs:build     # 产物 doc_build/
 pnpm docs:preview   # 预览构建结果
 ```
 
-文档源在 `__sites__/`，站点配置是仓库根的 `rspress.config.ts`（`root` 指向 `__sites__`，`base` 读 `DOC_BASE`）。项目页挂在子路径下，所以 `base` 恒为 `/static-oss-deploy/`——漏了就是[白屏](/faq)那件事。
+文档源在 `__sites__/`，站点配置是仓库根的 `rspress.config.ts`：`root` 指向 `__sites__`，`base` 默认 `/static-oss-deploy/`（可用 `DOC_BASE` 覆盖）。项目页挂在子路径下，`base` 漏了就是[白屏](/faq)那件事。
 
 ## 目录结构
 
@@ -41,7 +41,7 @@ push `main` 或手动触发，`.github/workflows/docs.yml` 依次执行：
 1. `actions/checkout@v4`
 2. `pnpm/action-setup@v4` —— 不写 `with: version`，版本只由 `packageManager` 决定
 3. `actions/setup-node@v4` —— Node 22，`cache: pnpm`
-4. `pnpm install --frozen-lockfile` → `pnpm docs:build`（`DOC_BASE=/static-oss-deploy/`）
+4. `pnpm install --frozen-lockfile` → `pnpm docs:build`（base 取配置默认值）
 5. `actions/configure-pages@v5` → `upload-pages-artifact@v3` → `deploy-pages@v4`
 
 ## 仓库侧配置

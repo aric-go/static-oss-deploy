@@ -1,7 +1,8 @@
 import * as path from 'node:path';
 import { defineConfig } from '@rspress/core';
 
-const BASE = process.env.DOC_BASE || '/';
+// base 只在这里定义一处：默认项目页路径，可用 DOC_BASE 覆盖（本地想看根路径预览时用 /）
+const BASE = process.env.DOC_BASE || '/static-oss-deploy/';
 // 配置文件在仓库根，文档源（mdx / 静态资源）统一放在 __sites__/
 const SITE_ROOT = path.resolve(process.cwd(), '__sites__');
 
