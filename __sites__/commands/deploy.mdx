@@ -5,7 +5,7 @@ description: 扫描 dist，diff 远端，上传差异部分
 
 # deploy
 
-把配置里 `dist` 指向的目录发布到 OSS 前缀。默认只做“新增 + 修改”，不删除任何远端对象。
+把配置里 `dist` 指向的目录发布到 OSS 前缀。每次都做三件事：新增、修改、删除远端多余对象。
 
 别名：`d`、`dp`
 
@@ -21,10 +21,9 @@ sod d -n
 | 参数 | 别名 | 默认 | 说明 |
 |------|------|------|------|
 | `--dry-run` | `-n` | `false` | 只读：列举远端、算计划、打印，不调用任何写接口 |
-| `--prune` | `-p` | `false` | 删除远端多余对象，默认不做 |
 | `--force` | `-f` | `false` | 只跳过 prune 的数量守卫，其他校验照常生效 |
 | `--config` | `-c` | `.sod.yaml` | 配置文件路径 |
-| `--profile` | `-P` | 配置值 | 覆盖配置里的 profile |
+| `--profile` | `-p` | 配置值 | 覆盖配置里的 profile |
 | `--no-build` | — | `false` | 跳过配置里的 `build`，用现成的 `dist` |
 
 ## 执行流程
@@ -36,7 +35,7 @@ sod d -n
 5. 检查根 `index.html` 的根绝对引用、未知 Content-Type，各打一条警告
 6. `-n` 到此为止，其余情况继续
 7. 8 路并发上传：非 HTML 先、HTML 后、根 `index.html` 最后
-8. 有 `--prune` 时删除候选，打印摘要
+8. 删除“远端有、本地没有”的候选，打印摘要
 
 完整机制见[发布时发生了什么](/how-it-works)。
 
@@ -53,7 +52,7 @@ sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
 | 行 | 含义 |
 |----|------|
 | `profile … files … local` | 本次使用的 profile、本地文件数、总大小 |
-| `added / changed / unchanged / remote-only` | 计划四件套；`remote-only` 只有配合 `-p` 才会被删 |
+| `added / changed / unchanged / remote-only` | 计划四件套；`remote-only` 会被删除 |
 | `uploading N files` | 实际要写的数据量 |
 | `✓ done: …` | 上传、删除、跳过数量与耗时 |
 
@@ -73,17 +72,10 @@ sod d -n
 sod d
 ```
 
-**发布并清理远端残留**
-
-```bash
-sod d -n -p     # 先看会删什么
-sod d -p
-```
-
 **临时换 profile**
 
 ```bash
-sod d -P env-luca
+sod d -p env-luca
 ```
 
 **用别的配置文件**
@@ -102,7 +94,7 @@ sod d --no-build
 
 - 上传中断：直接重跑，内容一致的对象会被判定 unchanged 跳过（PUT 幂等）
 - 退出码 2：配置或本地校验问题，按错误信息改配置；`prefix needs at least 3 path segments` 是最常见的一条
-- 退出码 3：检查 profile 的 AK 是否有 `PutObject` / `ListObjects`（`--prune` 还需 `DeleteObject`）
+- 退出码 3：检查 profile 的 AK 是否有 `PutObject` / `ListObjects` / `DeleteObject`
 - 退出码 5：`build` 命令失败，先本地单独跑一遍
 
 ## 相关

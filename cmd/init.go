@@ -33,7 +33,7 @@ func newInitCmd() *cobra.Command {
 	f := cmd.Flags()
 	f.StringVarP(&opt.configPath, "config", "c", "", "config file to write (default .sod.yaml)")
 	f.StringVarP(&opt.oss, "oss", "o", "", "target uri, e.g. oss://bucket/apps/gh_pages/my-docs/")
-	f.StringVarP(&opt.profile, "profile", "P", "", "aliyun CLI profile name (default: current)")
+	f.StringVarP(&opt.profile, "profile", "p", "", "aliyun CLI profile name (default: current)")
 	f.StringVarP(&opt.dist, "dist", "d", "./dist", "build output directory")
 	f.BoolVarP(&opt.force, "force", "f", false, "overwrite an existing config file")
 	return cmd

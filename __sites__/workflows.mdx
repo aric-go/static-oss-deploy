@@ -14,7 +14,7 @@ description: 首次上线、日常发布、回滚与清理的推荐做法
 pnpm build                     # base: /apps/gh_pages/my-docs/
 
 # 2. 写配置
-sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -p mt-elp-beta
 
 # 3. 预演，确认 added 数量与本地文件数吻合
 sod deploy -n
@@ -43,7 +43,7 @@ sod deploy
 
 - `uploaded` 远大于本次实际改动 → 大量文件被判定为 changed，检查构建是否每次都产生不同的 hash
 - `skipped` 接近 0 → 同上，增量失效
-- `remote-only` 一直增长 → 远端有历史残留，考虑 `--prune`
+- `remote-only` 一直增长但 `deleted` 为 0 → 删除被守卫拦下了，看退出码与提示
 
 ## 让发布自带构建
 
@@ -76,8 +76,8 @@ sod deploy
 ## 清理远端残留
 
 ```bash
-sod deploy -n -p       # 先看会删什么
-sod deploy -p          # 真的删
+sod deploy -n   # 先看会删什么
+sod deploy      # 上传差异 + 真的删
 ```
 
 删除集合永远等于“远端 prefix 下的对象 − 本地文件”，不会碰到 prefix 之外的东西。候选数量超过本地文件数时会被守卫拦下：
@@ -98,7 +98,7 @@ oss://mt-elp-beta/apps/gh_pages/docs-a/
 oss://mt-elp-beta/apps/gh_pages/docs-b/
 ```
 
-各自 `sod deploy -c` 或各自在自己的目录里执行即可。因为 prefix 至少三段，`--prune` 也越不过边界。
+各自 `sod deploy -c` 或各自在自己的目录里执行即可。因为 prefix 至少三段，删除也越不过边界。
 
 ## 相关
 

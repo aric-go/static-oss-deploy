@@ -22,7 +22,7 @@ sod i
 |------|------|------|------|
 | `[oss-uri]` | — | 空 | 位置参数形式的 `oss://<bucket>/<prefix>/` |
 | `--oss` | `-o` | 空 | 同上，flag 写法；与位置参数同时存在时位置参数优先 |
-| `--profile` | `-P` | 空 | 写进配置的 profile 名；不存在时只警告，不阻断 |
+| `--profile` | `-p` | 空 | 写进配置的 profile 名；不存在时只警告，不阻断 |
 | `--dist` | `-d` | `./dist` | 产物目录；等于默认值时不写进文件 |
 | `--config` | `-c` | `.sod.yaml` | 输出路径 |
 | `--force` | `-f` | `false` | 覆盖已存在的文件 |
@@ -50,10 +50,10 @@ next: set oss in .sod.yaml, then run sod deploy -n
 
 **带 `oss`**
 
-先用与 `deploy` 相同的规则校验（`oss://` 前缀、bucket 名合法、prefix 至少三段），通过后把规范化后的 URI 写进配置，`-P` / `-d` 一并落盘：
+先用与 `deploy` 相同的规则校验（`oss://` 前缀、bucket 名合法、prefix 至少三段），通过后把规范化后的 URI 写进配置，`-p` / `-d` 一并落盘：
 
 ```bash
-sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta -d ./doc_build
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -p mt-elp-beta -d ./doc_build
 ```
 
 ```yaml
@@ -77,7 +77,7 @@ dist: doc_build
 sod init
 
 # 一次填好
-sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -p mt-elp-beta
 
 # 写到别的位置
 sod init -c configs/docs.sod.yaml

@@ -42,9 +42,9 @@ profile 的 AK 对该 bucket / prefix 至少需要：
 
 - `oss:PutObject`（上传）
 - `oss:ListObjects`（算计划）
-- `oss:DeleteObject`（仅 `--prune` 时需要）
+- `oss:DeleteObject`（每次发布都会删远端残留，所以必须有）
 
-只有 `--prune` 报 403、普通发布正常，就是这个权限缺了。
+上传正常、删除报 403，就是这个权限缺了，补上 `oss:DeleteObject` 再发布。
 
 ## 提示 cannot locate home directory 或 profile not found
 
@@ -61,7 +61,7 @@ aliyun configure --profile <name>
 prefix needs at least 3 path segments (e.g. apps/gh_pages/my-docs), got "my-docs"
 ```
 
-这是刻意的限制：前缀越浅，`--prune` 越容易碰到别人的对象。改成三段以上再发布。
+这是刻意的限制：前缀越浅，自动删除越容易碰到别人的对象。改成三段以上再发布。
 
 ## 上传到一半断了
 

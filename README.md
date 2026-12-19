@@ -16,7 +16,7 @@ just macos-build && just macos-link   # 软链到 /usr/local/bin/sod
 
 ```sh
 sod init                                    # 写一份待填的 .sod.yaml 骨架（别名 i / in）
-sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -p mt-elp-beta
 ```
 
 生成带注释的 `.sod.yaml`；已存在时拒绝覆盖，`-f` 才重写。
@@ -32,18 +32,17 @@ build: ""                   # 可选：发布前跑的命令，如 "pnpm build"
 #   - "**/*.map"
 ```
 
-- `oss` 必填，`bucket + prefix` 一体；**prefix 至少 3 段**（如 `apps/gh_pages/my-docs`），这是 `--prune` 的安全底座。
+- `oss` 必填，`bucket + prefix` 一体；**prefix 至少 3 段**（如 `apps/gh_pages/my-docs`），这是自动删除的安全底座。
 - 未知字段直接报错，拼错的配置不会被静默忽略。
 - 凭据只来自 `~/.aliyun/config.json`（`aliyun configure`），AK/SK 不进配置文件、不进命令行。
 
 ## 发布
 
 ```sh
-sod deploy              # 上传（别名 d / dp）
+sod deploy              # 上传 + 删除远端残留（别名 d / dp）
 sod d -n                # dry-run：只打印计划与将删除的对象
-sod deploy -p           # 顺带删除远端残留（默认不删）
-sod deploy -f -p        # 跳过 prune 的数量守卫
-sod deploy -P env-luca  # 覆盖配置里的 profile
+sod deploy -f           # 跳过 prune 的数量守卫
+sod deploy -p env-luca  # 覆盖配置里的 profile
 ```
 
 一次输出的样子：
@@ -64,7 +63,7 @@ sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
 | Cache-Control | 全站 `public, no-cache` | 回源验证拿 304，带宽几乎为零；换"发完立刻看到新内容" |
 | 增量 | ETag（单段上传时等于 MD5）比对，未变跳过 | 几百页文档站二次发布从分钟级到秒级 |
 | 上传顺序 | 非 HTML 先，HTML 后，根 `index.html` 最后 | 把"新 HTML + 旧资源"的半成品窗口压到几个对象 |
-| 删除 | `--prune` 才删，只删"远端有、本地没有"的对象 | 没有手写路径删除的入口 |
+| 删除 | 每次发布都 prune，只删"远端有、本地没有"的对象 | 没有手写路径删除的入口 |
 | 删除守卫 | prefix <3 段拒绝；候选数 > 本地文件数拒绝（`-f` 跳过） | prefix 或 dist 配错时，第一时间停下来 |
 | base 检查 | 根 `index.html` 有 `src="/…"` 时警告 | 深前缀下构建 base 不匹配就是白屏 |
 

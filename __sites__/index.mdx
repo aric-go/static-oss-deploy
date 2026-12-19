@@ -16,7 +16,7 @@ description: sod —— 把构建好的静态目录发布到阿里云 OSS 前缀
 - **Content-Type 自判**：按扩展名映射，文本类统一带 `charset=utf-8`，不靠 OSS 猜
 - **缓存可预测**：全站 `public, no-cache`，发完刷新就能看到新内容
 - **先计划后执行**：`-n` 是只读的 dry-run，打印将上传、将删除的对象，不调用任何写接口
-- **删除有守卫**：只有 `--prune` 才删，prefix 少于 3 段或删除量异常时直接拒绝启动
+- **删除有守卫**：每次发布都删除远端多余对象，prefix 少于 3 段或删除量异常时直接拒绝启动
 - **凭据不进仓库**：只读本机 `~/.aliyun/config.json` 的 profile，AK/SK 不进配置文件、不进命令行
 
 ## 安装
@@ -35,7 +35,7 @@ sod --version
 
 ```bash
 cd your-docs
-sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -p mt-elp-beta
 ```
 
 生成 `.sod.yaml`；已存在时拒绝覆盖，加 `-f` 才重写。不带参数执行 `sod init` 会写出一份 `oss` 被注释掉的骨架，不会交互提问。
@@ -63,7 +63,7 @@ sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
 | prefix | bucket 内的固定前缀，至少 3 段，如 `apps/gh_pages/my-docs` |
 | profile | `~/.aliyun/config.json` 里的凭据条目，支持 AK 与 StsToken 两种模式 |
 | 计划 | 本地与远端 diff 的四个集合：added / changed / unchanged / remote-only |
-| prune | 删除“远端有、本地没有”的对象，默认关闭，需要显式 `--prune` |
+| prune | 删除“远端有、本地没有”的对象，每次发布都执行 |
 
 ## 命令速览
 
@@ -72,7 +72,7 @@ sod deploy → oss://mt-elp-beta/apps/gh_pages/my-docs/
 | `init` | `i`、`in` | 写 `.sod.yaml`（无参写骨架，带 uri 直接填好） |
 | `deploy` | `d`、`dp` | 发布到配置里的 OSS 前缀 |
 
-`deploy` 的 flag：`-n/--dry-run`、`-p/--prune`、`-f/--force`、`-c/--config`、`-P/--profile`、`--no-build`。完整参数见[命令参考](/commands)。
+`deploy` 的 flag：`-n/--dry-run`、`-f/--force`、`-c/--config`、`-p/--profile`、`--no-build`。完整参数见[命令参考](/commands)。
 
 ## 目录
 

@@ -20,7 +20,7 @@ pnpm build          # 以 Rspress 为例，产出 ./dist
 配置文件名固定为 `.sod.yaml`，放在项目根，也可以放在任意位置用 `-c` 指过去。
 
 ```bash
-sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -P mt-elp-beta
+sod init oss://mt-elp-beta/apps/gh_pages/my-docs/ -p mt-elp-beta
 ```
 
 等价于手写：
@@ -31,7 +31,7 @@ profile: mt-elp-beta
 dist: ./dist
 ```
 
-`prefix` 至少三段（这里是 `apps/gh_pages/my-docs`），这是 `--prune` 的安全底座，少一段直接拒绝启动。
+`prefix` 至少三段（这里是 `apps/gh_pages/my-docs`），这是自动删除的安全底座，少一段直接拒绝启动。
 
 ## 3. 确认凭据
 
@@ -42,7 +42,7 @@ aliyun configure --profile mt-elp-beta
 aliyun configure list          # 确认 profile 存在且当前选中
 ```
 
-`profile` 留空或 `-P` 都不传时，使用 `~/.aliyun/config.json` 里的 `current`。
+`profile` 留空或 `-p` 都不传时，使用 `~/.aliyun/config.json` 里的 `current`。
 
 ## 4. 预演
 
@@ -90,9 +90,8 @@ warning: dist/index.html has 1 root-absolute reference(s);
 |------|------|
 | `sod i` | 写 `.sod.yaml` 骨架 |
 | `sod d -n` | 预演，不写 |
-| `sod d` | 发布 |
-| `sod d -p` | 发布并删除远端残留 |
-| `sod d -P env-luca` | 临时换 profile |
+| `sod d` | 发布，并删除远端残留 |
+| `sod d -p env-luca` | 临时换 profile |
 | `sod d --no-build` | 跳过配置里的 `build`，用现成的 dist |
 
 ## 遇到问题

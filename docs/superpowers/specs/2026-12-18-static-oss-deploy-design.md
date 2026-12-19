@@ -35,7 +35,7 @@
 
 - `sod deploy` 一条命令把 `dist` 发到 `oss://<bucket>/<prefix>/`，文件类型与编码正确（MIME + charset），不会白屏、不会乱码。
 - 二次部署只上传变化的文件，几百页文档站从分钟级降到秒级。
-- `--prune` 能清理远端残留，但**永远不可能删到站点前缀之外**。
+- 每次发布都会清理远端残留，但**永远不可能删到站点前缀之外**。
 - 凭据只有一条来源：本机 `aliyun` CLI 的 profile，AK/SK 不进配置文件、不进命令行参数。
 - 配置 3 行，命令 1 个。
 
@@ -80,7 +80,7 @@ exclude:                                        # 可选：默认值如下，写
 
 - 未知字段直接报错退出（防止拼错字段被静默忽略，`ossdeps` 的既有做法）。
 - `oss` 必须是 `oss://`；bucket 段 3–63 位小写字母/数字/短横线；prefix 末尾自动补 `/`。
-- **prefix 路径段数 ≥ 3**（如 `apps/gh_pages/my-docs`），否则拒绝启动。这条规则同时是 `--prune` 的安全边界：允许的最浅位置是 `a/b/c`，不可能配成 `apps/` 把整个共享桶当成一个站点。
+- **prefix 路径段数 ≥ 3**（如 `apps/gh_pages/my-docs`），否则拒绝启动。这条规则同时是删除的安全边界：允许的最浅位置是 `a/b/c`，不可能配成 `apps/` 把整个共享桶当成一个站点。
 - `dist` 相对路径按配置文件所在目录解析；目录不存在或扫描结果为空 → 退出码 2。
 - `build` 非空时在 deploy 开始、扫描之前用 `sh -c` 执行，工作目录 = 配置文件所在目录，stdout/stderr 直接透传；非 0 退出即中止，退出码 5。`--no-build` 跳过它，用于"dist 已经是新的"场景。只做单条 build，不提供 `hooks.pre-deploy`/`post-deploy`——需要前后置逻辑时写进 build 命令本身。
 - `exclude` 使用 glob，`**` 跨目录，匹配相对 `dist` 的路径；默认不排除点文件（`.nojekyll` 之类可能需要），只排除列出的模式。
@@ -116,7 +116,7 @@ exclude:                                        # 可选：默认值如下，写
 5  生成计划：added / changed / unchanged / extra（§8）
 6  base 检查：根 index.html 里的根绝对引用 → 警告（§10）
 7  上传（并发 8）：先非 HTML，再 HTML，根 index.html 最后（§9）
-8  --prune：删除 extra（§9 的安全规则）
+8  删除 extra（§9 的安全规则，无开关）
 9  摘要：added / changed / skipped / deleted / 上传字节 / 耗时；--dry-run 只打印计划
 ```
 
@@ -125,10 +125,11 @@ flag：
 | flag | 说明 |
 |---|---|
 | `-n, --dry-run` | 只打印计划和将删除的清单，不调用任何写接口 |
-| `--prune` | 删除远端多余对象（默认不做） |
 | `--force` | 仅用于跳过 §9 的"候选数量异常"守卫 |
 | `-c, --config` | 配置文件路径 |
-| `-P, --profile` | 覆盖配置里的 profile |
+| `-p, --profile` | 覆盖配置里的 profile |
+
+删除没有 flag：每次发布都会删除"远端有、本地没有"的对象，规则见 §9。
 
 退出码：`0` 成功；`1` OSS 调用失败；`2` 配置/本地校验失败（含 profile 缺失、`NoSuchBucket`）；`3` 认证或权限（`AccessDenied`/`InvalidAccessKeyId`/`SignatureDoesNotMatch`）；`4` 网络/超时；`5` `build` 命令失败。
 
@@ -167,11 +168,11 @@ OSS 不猜类型：`.js` 落成 `octet-stream` 会被浏览器拒绝执行，`.h
 - `unchanged` 不发请求；`changed` 用同 key 覆盖（OSS PUT 天然幂等）。
 - 摘要里分别给出三类数量，便于判断"这次到底动了什么"。
 
-## 9. `--prune` 安全规则
+## 9. 删除（prune）安全规则
 
 候选集合 = 远端 prefix 下 LIST 结果 − 本地 `relPath` 集合。删除前必须全部满足：
 
-1. 只在显式 `--prune` 时执行；默认不删任何东西。
+1. 每次发布都执行，没有开关；候选集合只由 diff 得出。
 2. prefix 路径段数 ≥ 3（§4 已在启动时强制）。
 3. **候选数量 ≤ 本地文件数**。超过说明 prefix 或 `dist` 很可能配错（指到了别人站点），直接拒绝并打印候选数/本地数；`--force` 才继续。
 4. 候选清单先打印（最多 20 条 + 总数），再执行。
@@ -231,7 +232,7 @@ internal/publish/   diff 计划、并发上传（并发 8）、HTML 排序、pru
 |---|---|
 | 上传中断留下半成品 | HTML 最后传，窗口压到百毫秒级；重跑一次即自愈（PUT 幂等 + 增量跳过） |
 | ETag 与 MD5 不等价 | 仅在 32 位十六进制时用 ETag，其余退回 size 比较；最坏情况是多传，不会漏传 |
-| prefix 配错写进别人站点 | 段数 ≥3 强制 + `--prune` 候选数守卫 + 默认不删 |
+| prefix 配错写进别人站点 | 段数 ≥3 强制 + 候选数守卫 + 删除只能落在 prefix 内 |
 | 共享桶误删 | 删除集合只能是"远端 − 本地"，无手写路径入口 |
 | SDK 大版本变更 | 只在 `internal/publish` 一处使用 SDK；隔离在单包内 |
 | 静态网站托管的 404 未配置 | §12 写进 README 首屏步骤 |

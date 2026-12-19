@@ -25,7 +25,7 @@ func TestInitWritesConfig(t *testing.T) {
 	dir := t.TempDir()
 	t.Chdir(dir)
 
-	if _, err := runInitCmd(t, "oss://mt-elp-beta/apps/gh_pages/my-docs", "-P", "mt-elp-beta"); err != nil {
+	if _, err := runInitCmd(t, "oss://mt-elp-beta/apps/gh_pages/my-docs", "-p", "mt-elp-beta"); err != nil {
 		t.Fatalf("init: %v", err)
 	}
 	site, err := config.Load("")

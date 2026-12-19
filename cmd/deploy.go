@@ -42,7 +42,6 @@ type deployOptions struct {
 	configPath  string
 	profileName string
 	dryRun      bool
-	prune       bool
 	force       bool
 	noBuild     bool
 }
@@ -60,11 +59,10 @@ func newDeployCmd() *cobra.Command {
 	}
 	f := cmd.Flags()
 	f.BoolVarP(&opt.dryRun, "dry-run", "n", false, "print the plan without writing anything")
-	f.BoolVarP(&opt.prune, "prune", "p", false, "delete remote objects that no longer exist locally")
 	f.BoolVarP(&opt.force, "force", "f", false, "skip the prune size guard")
 	f.BoolVar(&opt.noBuild, "no-build", false, "skip the build command from the config")
 	f.StringVarP(&opt.configPath, "config", "c", "", "config file (default .sod.yaml)")
-	f.StringVarP(&opt.profileName, "profile", "P", "", "aliyun CLI profile (default: config value, then current)")
+	f.StringVarP(&opt.profileName, "profile", "p", "", "aliyun CLI profile (default: config value, then current)")
 	return cmd
 }
 
@@ -133,12 +131,9 @@ func runDeploy(out, errOut io.Writer, opt deployOptions) error {
 		fmt.Fprintf(out, "  warning: unknown content type (application/octet-stream): %v\n", preview(unknown, 5))
 	}
 
-	var candidates []publish.Object
-	if opt.prune {
-		candidates, err = publish.PruneCandidates(plan, len(local.Files), opt.force)
-		if err != nil {
-			return fail(2, "%v", err)
-		}
+	candidates, err := publish.PruneCandidates(plan, len(local.Files), opt.force)
+	if err != nil {
+		return fail(2, "%v", err)
 	}
 
 	if opt.dryRun {

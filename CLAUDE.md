@@ -18,13 +18,12 @@ Go module 路径与 CLI 命令名均为短名 `sod`（static oss deploy）；仓
 #   exclude: ["**/*.map"]         # 可省，有默认值
 
 sod init                  # 生成 .sod.yaml 骨架（oss 留注释，手工填）
-sod deploy                # 上传
-sod deploy -n             # dry-run，只打印计划
-sod deploy -p             # 顺带删除远端残留
-sod deploy -P other       # 覆盖 profile
+sod deploy -n             # dry-run，只打印计划与将删除的对象
+sod deploy                # 上传差异 + 删除远端残留
+sod deploy -p other       # 覆盖 profile
 ```
 
-行为约定：Content-Type 按扩展名映射（文本类带 `charset=utf-8`）；全站 `Cache-Control: public, no-cache`；未变文件按 ETag/MD5 跳过；先传非 HTML，根 `index.html` 最后；`--prune` 只删"远端有、本地没有"的对象，且 prefix <3 段、候选数 > 本地文件数时拒绝执行（`--force` 跳过）。退出码 0/1/2/3/4。
+行为约定：Content-Type 按扩展名映射（文本类带 `charset=utf-8`）；全站 `Cache-Control: public, no-cache`；未变文件按 ETag/MD5 跳过；先传非 HTML，根 `index.html` 最后；每次发布都 prune（无开关），只删"远端有、本地没有"的对象，且 prefix <3 段、候选数 > 本地文件数时拒绝执行（`--force` 跳过）。退出码 0/1/2/3/4。
 
 ## 技术栈
 

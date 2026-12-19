@@ -2,7 +2,7 @@
 
 > **For agentic workers:** 按 Task 顺序执行，每个 Task 完成后 `go test ./...` 通过并立即 commit（message 英文）。完成后勾选 checkbox。
 
-**Goal:** 实现 `sod deploy`：把构建好的静态文档发布到阿里云 OSS 的固定前缀，MIME/charset 正确、增量跳过未变文件、`--prune` 有硬边界。
+**Goal:** 实现 `sod deploy`：把构建好的静态文档发布到阿里云 OSS 的固定前缀，MIME/charset 正确、增量跳过未变文件、prune 有硬边界。
 
 **Architecture:** `cmd/deploy.go` 只做 flag 与编排；`internal/config` 解析 `.sod.yaml` 并校验 OSS URI；`internal/profile` 读 `~/.aliyun/config.json`；`internal/scan` 扫描 dist（exclude、MIME、MD5、base 检查）；`internal/publish` 负责远端 diff、并发上传、prune 守卫。SDK 只在 `internal/publish` 使用。
 
@@ -42,7 +42,7 @@ internal/publish/prune_test.go
 
 - [x] `Config{OSS, Profile, Dist, Exclude}`，`Load(path)` 用 `yaml.Decoder.KnownFields(true)` 严格解析
 - [x] `ParseOSS(uri)` → `Location{Bucket, Prefix}`：只认 `oss://`；bucket 3–63 位 `[a-z0-9-]`；prefix 归一化（去首尾多余 `/`，末尾补 `/`）
-- [x] prefix 路径段数 < 3 → 报错（这是 `--prune` 的安全底座）
+- [x] prefix 路径段数 < 3 → 报错（这是删除的安全底座）
 - [x] 默认值：`dist=./dist`、`exclude=["**/*.map","**/.DS_Store"]`；`dist` 相对配置文件目录解析
 - [x] 测试：合法/非法 URI、未知字段、段数校验、默认值
 
@@ -72,7 +72,7 @@ internal/publish/prune_test.go
 
 ### Task 5: cmd/deploy — 编排与摘要
 
-- [x] `sod deploy`，别名 `dp`；flag：`-n/--dry-run`、`--prune`、`--force`、`-c/--config`、`-P/--profile`
+- [x] `sod deploy`，别名 `dp`；flag：`-n/--dry-run`、`--force`、`-c/--config`、`-p/--profile`（prune 无开关，每次都执行）
 - [x] 流程：config → profile → client → scan → list → plan → base 检查 → upload → prune → 摘要
 - [x] 摘要：added/changed/unchanged/extra/字节/耗时；未知类型文件单独列出；`--dry-run` 只打印
 - [x] 退出码：0 成功；1 OSS 失败；2 配置/校验；3 认证权限；4 网络（按 SDK error code 归类）
@@ -82,11 +82,11 @@ internal/publish/prune_test.go
 
 - [x] 用真实 profile（`mt-elp-beta`，只读）对 `oss://mt-elp-beta/apps/gh_pages/sod-smoke/` 跑 `sod deploy --dry-run`，确认认证/列举/计划输出
 - [x] 同步 `README.md`、`CLAUDE.md`、`__sites__/index.md` 的命令与配置说明
-- [x] 确认 `--prune` 候选超过本地数量时拒绝（用一次性测试前缀验证守卫，不实际删除）
+- [x] 确认 prune 候选超过本地数量时拒绝（用一次性测试前缀验证守卫，不实际删除）
 
 ### Task 7: init 子命令
 
-- [x] `sod init [oss-uri]`（别名 `i`）：写 `.sod.yaml`，flag `-o/--oss`、`-P/--profile`、`-d/--dist`、`-c/--config`、`-f/--force`
+- [x] `sod init [oss-uri]`（别名 `i`）：写 `.sod.yaml`，flag `-o/--oss`、`-p/--profile`、`-d/--dist`、`-c/--config`、`-f/--force`
 - [x] 无 `--oss` 且 stdin 是终端时提示输入（最多 3 次），非终端直接报错，不阻塞 CI
 - [x] 已存在则拒绝覆盖，`-f` 才重写；写入前用 `ParseOSS` 校验，校验失败不落盘
 - [x] 骨架 `internal/config/assets/site.yaml` 用 `go:embed` 打包，整份逐字输出（`oss` 行默认注释）
